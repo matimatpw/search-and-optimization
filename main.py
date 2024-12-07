@@ -8,10 +8,12 @@ container_depth = 4
 items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)]  # (width, height, depth)
 
 # Parameters
-population_size = 10
-generations = 10000
+population_size = 50
+generations = 100
 mutation_rate = 0.1
 crossover_rate = 0.7
+elite_selection_amount = 1
+maximum_mutation_distance = 1
 
 # Chromosome Representation: List of (x, y, z, rotation) for each item
 def generate_random_chromosome():
@@ -80,10 +82,9 @@ def mutate(chromosome):
         x, y, z, rot = chromosome[index]
         item_width, item_height, item_depth = items[index]
 
-        max_move = 1
-        new_x = x + random.randint(-max_move, max_move)
-        new_y = y + random.randint(-max_move, max_move)
-        new_z = z + random.randint(-max_move, max_move)
+        new_x = x + random.randint(-maximum_mutation_distance, maximum_mutation_distance)
+        new_y = y + random.randint(-maximum_mutation_distance, maximum_mutation_distance)
+        new_z = z + random.randint(-maximum_mutation_distance, maximum_mutation_distance)
 
         new_x = max(0, min(new_x, container_width - item_width))
         new_y = max(0, min(new_y, container_height - item_height))
@@ -111,6 +112,11 @@ def run_algorithm():
             best_fitness = current_best_fitness
             best_chromosome = population[0]
 
+        # Stop condition: if all items fit inside already, stop algorithm
+        if best_fitness == len(items):
+            break
+
+        # Elite chromosome goes to next population always
         new_population.append(population[0])
 
         while len(new_population) < population_size:
