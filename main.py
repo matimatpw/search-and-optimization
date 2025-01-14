@@ -75,7 +75,7 @@ def crossover(parent1, parent2):
     child2 = parent2[:crossover_point] + parent1[crossover_point:]
     return child1, child2
 
-# Mutation: Randomly change position or rotation in 3D space
+# Mutation: Randomly change position or rotate in 3D space
 def mutate(chromosome):
     if random.random() < mutation_rate:
         index = random.randint(0, len(chromosome) - 1)
@@ -117,7 +117,10 @@ def run_algorithm():
             break
 
         # Elite chromosome goes to next population always
-        new_population.append(population[0])
+        for index in range(elite_selection_amount):
+            elite_chromosome = population[index]
+            new_population.append(elite_chromosome)
+
 
         while len(new_population) < population_size:
             parent1, parent2 = tournament_selection(population)
@@ -138,6 +141,7 @@ def run_algorithm():
 
     return best_chromosome, best_fitness
 
+
 def visualize_packing_3d(chromosome, filename="packing_solution.html"):
     fig = go.Figure()
 
@@ -151,14 +155,32 @@ def visualize_packing_3d(chromosome, filename="packing_solution.html"):
 
     for i, (x, y, z, rot) in enumerate(chromosome):
         item_width, item_height, item_depth = items[i]
+
         if rot == 90:
             item_width, item_height = item_height, item_width
 
+        vertices_x = [x, x + item_width, x + item_width, x, x, x, x + item_width, x + item_width]
+        vertices_y = [y, y, y + item_height, y + item_height, y, y + item_height, y + item_height, y]
+        vertices_z = [z, z, z, z, z + item_depth, z + item_depth, z + item_depth, z]
+
+        faces = [
+            [0, 1, 2, 3], [0, 3, 7, 4], [4, 5, 6, 7], [1, 5, 6, 2],
+            [0, 4, 5, 1], [2, 6, 7, 3]
+        ]
+
+        triangles = []
+        for f in faces:
+            triangles.append([f[0], f[1], f[2]])
+            triangles.append([f[0], f[2], f[3]])
+
         fig.add_trace(go.Mesh3d(
-            x=[x, x + item_width, x + item_width, x, x, x, x + item_width, x + item_width],
-            y=[y, y, y + item_height, y + item_height, y, y + item_height, y + item_height, y],
-            z=[z, z, z, z, z + item_depth, z + item_depth, z + item_depth, z],
-            opacity=0.7,
+            x=vertices_x,
+            y=vertices_y,
+            z=vertices_z,
+            i=[t[0] for t in triangles],
+            j=[t[1] for t in triangles],
+            k=[t[2] for t in triangles],
+            opacity=1,
             color="skyblue"
         ))
 
