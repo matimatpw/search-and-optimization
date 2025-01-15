@@ -17,4 +17,4 @@ class Parameters:
     mutation_rate : float = 0.05
     crossover_rate : float = 0.75
     elite_selection_amount : int = 8
-    maximum_mutation_distance : int = 1
+    maximum_mutation_distance : int = 20
