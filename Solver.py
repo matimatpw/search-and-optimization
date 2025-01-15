@@ -1,7 +1,6 @@
 import random
 from typing import List
-from Container import Container
-from dataset import items_10_10_10, medium_dataset, full_container_dataset, cube_dataset, Dataset
+from dataset import Dataset
 from Parameters import Parameters
 from Item import Item
 

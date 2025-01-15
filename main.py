@@ -1,7 +1,7 @@
 import random
 from typing import List
 import plotly.graph_objects as go
-from dataset import items_10_10_10, medium_dataset, full_container_dataset, cube_dataset, Dataset
+from dataset import items_10_10_10_dataset, medium_dataset, full_container_dataset, cube_dataset, Dataset
 from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
@@ -61,33 +61,13 @@ from Solver import Solver
 #     (6, 6, 4)
 # ]
 
-# Parameters
+
 params = Parameters()
-
-# population_size = params.population_size
-# generations = params.generations
-# mutation_rate = params.mutation_rate
-# crossover_rate =params.crossover_rate
-# elite_selection_amount = params.elite_selection_amount
-# maximum_mutation_distance = params.maximum_mutation_distance
-
-# dataset = items_10_10_10
-# items = dataset.items
-# container = dataset.container
-# container_width = container.width
-# container_height = container.height
-# container_depth = container.depth
-
-
-solver = Solver(dataset=items_10_10_10, parameters=params)
+solver = Solver(dataset=items_10_10_10_dataset, parameters=params)
 
 
 
-visualizer = Visualizer(items_10_10_10.container)
-
-
-
-
+visualizer = Visualizer(items_10_10_10_dataset.container, info=f"10x10x10_{items_10_10_10_dataset.len}Boxes")
 
 
 best_chromosome, best_fitness = solver.run_algorithm()
@@ -96,7 +76,7 @@ print("\nBest Packing Solution:")
 print(f"Best Fitness = {best_fitness}")
 all_items = []
 for i, (x, y, z, rot) in enumerate(best_chromosome):
-    new_item = Item(i+1, (x, y, z), rot, items_10_10_10.items[i])
+    new_item = Item(i+1, (x, y, z), rot, items_10_10_10_dataset.items[i])
     all_items.append(new_item)
     print(new_item)
 
