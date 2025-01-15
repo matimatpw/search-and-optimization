@@ -7,4 +7,12 @@
 4. testy na datasecie czyli (wykresy)
 Wykresy:
     dla kazdej wartosci parametry 10 razy odpalamy program i robimy wykres parametru od ilosci pakowanych kontenerow (dotted-plot)
-    
+
+
+
+
+## PYTANIA
+
+1. czy to dockeryzowac jakos?
+2. pomysl - moze zrobic argparse jakos?
+3. makefile?

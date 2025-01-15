@@ -1,11 +1,15 @@
 import random
 import plotly.graph_objects as go
+from dataset import small_dataset, medium_dataset, full_container_dataset
 
-# Test examples
-container_width = 20
-container_height = 10
-container_depth = 4
-items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)]  # (width, height, depth)
+
+# Example usage:
+selected_dataset = full_container_dataset
+
+container_width = selected_dataset.container_width
+container_height = selected_dataset.container_height
+container_depth = selected_dataset.container_depth
+items = selected_dataset.items
 
 
 # Parameters
