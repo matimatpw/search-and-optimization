@@ -7,6 +7,7 @@ container_height = 10
 container_depth = 4
 items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)]  # (width, height, depth)
 
+
 # Parameters
 population_size = 50
 generations = 100
