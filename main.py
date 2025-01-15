@@ -2,7 +2,9 @@ import random
 from typing import List
 import plotly.graph_objects as go
 from dataset import items_10_10_10, medium_dataset, full_container_dataset, cube_dataset, Dataset
-
+from Parameters import Parameters
+from Item import Item
+from Visualizer import Visualizer
 # Test examples
 
 # items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
@@ -58,12 +60,14 @@ from dataset import items_10_10_10, medium_dataset, full_container_dataset, cube
 # ]
 
 # Parameters
-population_size = 100
-generations = 1000
-mutation_rate = 0.05
-crossover_rate = 0.75
-elite_selection_amount = 8
-maximum_mutation_distance = 20
+params = Parameters()
+
+population_size = params.population_size
+generations = params.generations
+mutation_rate = params.mutation_rate
+crossover_rate =params.crossover_rate
+elite_selection_amount = params.elite_selection_amount
+maximum_mutation_distance = params.maximum_mutation_distance
 
 dataset = items_10_10_10
 items = dataset.items
@@ -200,22 +204,7 @@ def run_algorithm():
     return best_chromosome, best_fitness
 
 
-class Item:
-    def __init__(self, id, position, rotation, size):
-        self.id = id
-        self.position = position
-        self.rotation = rotation
-        self.size = size
 
-    def overlaps_with(self, other):
-        for i in range(3):
-            if not (self.position[i] + self.size[i] > other.position[i] and \
-                    other.position[i] + other.size[i] > self.position[i]):
-                return False
-        return True
-
-    def __repr__(self):
-        return f"Item {self.id} - Position: {self.position}, Size: {self.size}"
 
 def filter_overlapping_items(items: List[Item]):
     filtered_list = []
@@ -224,102 +213,10 @@ def filter_overlapping_items(items: List[Item]):
             filtered_list.append(item)
     return filtered_list
 
+visualizer = Visualizer(container)
 
 
-def visualize_packing_3d(items: List[Item], filename="packing_solution.html"):
-    fig = go.Figure()
 
-    fig.add_trace(go.Mesh3d(
-        x=[0, container_width, container_width, 0, 0, 0, container_width, container_width],
-        y=[0, 0, container_height, container_height, 0, container_height, container_height, 0],
-        z=[0, 0, 0, 0, container_depth, container_depth, container_depth, container_depth],
-        opacity=0.1,
-        color="gray"
-    ))
-
-    for item in items:
-        x, y, z = item.position
-        item_width, item_height, item_depth = item.size
-        rot = item.rotation
-
-        if rot == 90:
-            item_width, item_height = item_height, item_width
-
-        vertices_x = [
-            x, x + item_width, x + item_width, x, x, x + item_width, x + item_width, x
-        ]
-        vertices_y = [
-            y, y, y + item_height, y + item_height, y, y, y + item_height, y + item_height
-        ]
-        vertices_z = [
-            z, z, z, z, z + item_depth, z + item_depth, z + item_depth, z + item_depth
-        ]
-
-        triangles = [
-            (0, 1, 2), (0, 2, 3),
-            (4, 5, 6), (4, 6, 7),
-            (0, 1, 5), (0, 5, 4),
-            (2, 3, 7), (2, 7, 6),
-            (0, 3, 7), (0, 7, 4),
-            (1, 2, 6), (1, 6, 5)
-        ]
-
-        random_color = "rgb({},{},{})".format(
-            random.randint(0, 255), random.randint(0, 255), random.randint(0, 255)
-        )
-
-        fig.add_trace(go.Mesh3d(
-            x=vertices_x,
-            y=vertices_y,
-            z=vertices_z,
-            i=[t[0] for t in triangles],
-            j=[t[1] for t in triangles],
-            k=[t[2] for t in triangles],
-            opacity=1,
-            color=random_color,
-            flatshading=True
-        ))
-
-        edges = [
-            (0, 1), (1, 2), (2, 3), (3, 0),
-            (4, 5), (5, 6), (6, 7), (7, 4),
-            (0, 4), (1, 5), (2, 6), (3, 7)
-        ]
-
-        for edge in edges:
-            fig.add_trace(go.Scatter3d(
-                x=[vertices_x[edge[0]], vertices_x[edge[1]]],
-                y=[vertices_y[edge[0]], vertices_y[edge[1]]],
-                z=[vertices_z[edge[0]], vertices_z[edge[1]]],
-                mode='lines',
-                line=dict(color='black', width=2),
-                showlegend=False
-            ))
-
-        fig.add_trace(go.Scatter3d(
-            x=[x + item_width / 2],
-            y=[y + item_height / 2],
-            z=[z + item_depth / 2],
-            text=[f'Item {item.id}'],
-            mode="text",
-            showlegend=False
-        ))
-
-    fig.update_layout(
-        title="3D Bin Packing Visualization",
-        scene=dict(
-            xaxis=dict(range=[0, container_width]),
-            yaxis=dict(range=[0, container_height]),
-            zaxis=dict(range=[0, container_depth]),
-            aspectmode='auto'
-        ),
-        margin=dict(l=0, r=0, b=0, t=40),
-        scene_camera=dict(
-            eye=dict(x=1.5, y=1.5, z=1.5)
-        )
-    )
-
-    fig.write_html(filename)
 
 
 
@@ -337,7 +234,7 @@ for i, (x, y, z, rot) in enumerate(best_chromosome):
 
 # print("Items packed: " , len(filtered_items))
 
-visualize_packing_3d(all_items)
+visualizer.visualize_packing_3d(all_items)
 
 
 
