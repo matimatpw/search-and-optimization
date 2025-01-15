@@ -3,8 +3,8 @@ from Container import Container
 from typing import List
 
 class Dataset:
-    def __init__(self, container, items: List[Box]):
-        self.container = container
+    def __init__(self, container : Container, items: List[Box]):
+        self.container : Container= container
         self.items = items
 
 small_items = [
