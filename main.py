@@ -4,21 +4,67 @@ import plotly.graph_objects as go
 
 # Test examples
 container_width = 20
-container_height = 10
-container_depth = 4
-items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
-         (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2),
-         (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
-         (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)
-         ]  # (width, height, depth)
+container_height = 20
+container_depth = 20
+# items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+#          (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2),
+#          (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+#          (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)
+#          ]  # (width, height, depth)
+# items = [
+#     (10, 10, 10),
+#     (10, 10, 5),
+#     (10, 10, 5),
+#     (10, 5, 5),
+#     (10, 5, 5),
+#     (10, 5, 5),
+#     (10, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5)
+# ]
+
+items = [
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+]
+
+# items = [
+#     (12, 6, 4),
+#     (10, 7, 5),
+#     (8, 8, 4),
+#     (10, 5, 3),
+#     (6, 6, 6),
+#     (6, 6, 6),
+#     (8, 5, 4),
+#     (8, 4, 5),
+#     (5, 5, 5),
+#     (7, 5, 3),
+#     (6, 6, 3),
+#     (7, 4, 3),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (6, 6, 4)
+# ]
 
 # Parameters
-population_size = 50
+population_size = 100
 generations = 1000
 mutation_rate = 0.05
 crossover_rate = 0.75
-elite_selection_amount = 5
-maximum_mutation_distance = 1
+elite_selection_amount = 8
+maximum_mutation_distance = 20
 
 # Chromosome Representation: List of (x, y, z, rotation) for each item
 def generate_random_chromosome():
@@ -64,7 +110,8 @@ def fitness(chromosome):
         if overlap_penalty == 0 and boundary_penalty == 0:
             packed_items += 1
 
-    return packed_items - (overlap_penalty + boundary_penalty)
+    return packed_items
+# - (overlap_penalty + boundary_penalty)
 
 # Selection: Tournament Selection
 def tournament_selection(population):
@@ -164,7 +211,7 @@ class Item:
     def __repr__(self):
         return f"Item {self.id} - Position: {self.position}, Size: {self.size}"
 
-def filter_overlapping_items(items):
+def filter_overlapping_items(items: List[Item]):
     filtered_list = []
     for item in items:
         if all(not item.overlaps_with(filtered_item) for filtered_item in filtered_list):
@@ -280,11 +327,11 @@ for i, (x, y, z, rot) in enumerate(best_chromosome):
     all_items.append(new_item)
     print(new_item)
 
-filtered_items = filter_overlapping_items(all_items)
+# filtered_items = filter_overlapping_items(all_items)
 
-print("Items packed: " , len(filtered_items))
+# print("Items packed: " , len(filtered_items))
 
-visualize_packing_3d(filtered_items)
+visualize_packing_3d(all_items)
 
 
 
