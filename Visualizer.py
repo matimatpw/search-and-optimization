@@ -3,6 +3,7 @@ import random
 from typing import List
 from Container import Container
 from Item import Item
+import os
 
 
 class Visualizer:
@@ -109,6 +110,9 @@ class Visualizer:
         )
 
         output_path = self.path_prefix + filename + self.info +".html"
+        
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+
 
         fig.write_html(output_path)
 

@@ -9,7 +9,8 @@ Wykresy:
     dla kazdej wartosci parametry 10 razy odpalamy program i robimy wykres parametru od ilosci pakowanych kontenerow (dotted-plot)
 5. Use container class
 6. refactor tuple from generating to Chromosome class
-
+7. Parametry wywalic z dataclass
+8. Add typowanie
 
 ## PYTANIA
 
