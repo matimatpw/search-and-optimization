@@ -1,7 +1,7 @@
 import random
 from typing import List
 import plotly.graph_objects as go
-from dataset import items_10_10_10_dataset, medium_dataset, full_container_dataset, cube_dataset, Dataset
+from dataset import items_10_10_10_dataset, cube_dataset, Dataset, C_20_20_20__B_15_ALL_FITS, test_datasets
 from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
@@ -61,13 +61,13 @@ from Solver import Solver
 #     (6, 6, 4)
 # ]
 
-
+dataset = test_datasets
 params = Parameters()
-solver = Solver(dataset=items_10_10_10_dataset, parameters=params)
+solver = Solver(dataset=dataset, parameters=params)
 
 
 
-visualizer = Visualizer(items_10_10_10_dataset.container, info=f"10x10x10_{items_10_10_10_dataset.len}Boxes")
+visualizer = Visualizer(dataset.container, info=f"20x20x20_{dataset.len}Boxes")
 
 
 best_chromosome, best_fitness = solver.run_algorithm()
@@ -76,7 +76,7 @@ print("\nBest Packing Solution:")
 print(f"Best Fitness = {best_fitness}")
 all_items = []
 for i, (x, y, z, rot) in enumerate(best_chromosome):
-    new_item = Item(i+1, (x, y, z), rot, items_10_10_10_dataset.items[i])
+    new_item = Item(i+1, (x, y, z), rot, dataset.items[i])
     all_items.append(new_item)
     print(new_item)
 

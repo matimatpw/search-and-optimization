@@ -9,4 +9,4 @@ class Box(NamedTuple):
     """
     width: int
     height: int
-    depth: int
+    depth: int 

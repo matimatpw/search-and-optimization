@@ -3,7 +3,7 @@ from Container import Container
 from typing import List
 
 class Dataset:
-    def __init__(self, container: Container, items: List[Box]):
+    def __init__(self, container: Container, items: List[Item]):
         self.container: Container = container
         self.items = items
 
@@ -44,22 +44,6 @@ full_container_items_dimensions = [
 cube_items_dimensions = [(10, 10, 1)] * 10  
 items_10_10_10_dimensions = [(10, 10, 10)] * 10
 
-
-small_dataset = create_dataset(
-    container_dimensions=(20, 10, 4),
-    item_dimensions=small_items_dimensions
-)
-
-medium_dataset = create_dataset(
-    container_dimensions=(20, 10, 4),
-    item_dimensions=medium_items_dimensions
-)
-
-full_container_dataset = create_dataset(
-    container_dimensions=(10, 10, 10),
-    item_dimensions=full_container_items_dimensions
-)
-
 cube_dataset = create_dataset(
     container_dimensions=(10, 10, 10),
     item_dimensions=cube_items_dimensions
@@ -68,4 +52,68 @@ cube_dataset = create_dataset(
 items_10_10_10_dataset = create_dataset(
     container_dimensions=(20, 20, 20),
     item_dimensions=items_10_10_10_dimensions
+)
+
+
+boxes_22_diff = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+         (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2),
+         (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+         (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)
+         ]  # (width, height, depth)
+
+boxes_15_diff = [
+    (10, 10, 10),
+    (10, 10, 5),
+    (10, 10, 5),
+    (10, 5, 5),
+    (10, 5, 5),
+    (10, 5, 5),
+    (10, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5)
+]
+
+boxes_8_cubes = [
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+]
+
+boxes_15_diff = [
+    (12, 6, 4),
+    (10, 7, 5),
+    (8, 8, 4),
+    (10, 5, 3),
+    (6, 6, 6),
+    (6, 6, 6),
+    (8, 5, 4),
+    (8, 4, 5),
+    (5, 5, 5),
+    (7, 5, 3),
+    (6, 6, 3),
+    (7, 4, 3),
+    (5, 5, 5),
+    (5, 5, 5),
+    (6, 6, 4)
+]
+
+C_20_20_20__B_15_ALL_FITS = create_dataset(
+    container_dimensions=(20, 20, 20),
+    item_dimensions=boxes_15_diff
+)
+
+test_datasets = create_dataset(
+    container_dimensions=(20, 20, 20),
+    item_dimensions=boxes_8_cubes
 )

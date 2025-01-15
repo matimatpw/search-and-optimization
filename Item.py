@@ -1,4 +1,4 @@
-class Item:
+class Box:
     def __init__(self, id, position, rotation, size):
         self.id = id
         self.position = position
