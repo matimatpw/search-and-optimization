@@ -1,18 +1,23 @@
 import random
+from typing import List
 import plotly.graph_objects as go
 
 # Test examples
 container_width = 20
 container_height = 10
 container_depth = 4
-items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)]  # (width, height, depth)
+items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+         (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2),
+         (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+         (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)
+         ]  # (width, height, depth)
 
 # Parameters
 population_size = 50
-generations = 100
-mutation_rate = 0.1
-crossover_rate = 0.7
-elite_selection_amount = 1
+generations = 1000
+mutation_rate = 0.05
+crossover_rate = 0.75
+elite_selection_amount = 5
 maximum_mutation_distance = 1
 
 # Chromosome Representation: List of (x, y, z, rotation) for each item
@@ -142,7 +147,33 @@ def run_algorithm():
     return best_chromosome, best_fitness
 
 
-def visualize_packing_3d(chromosome, filename="packing_solution.html"):
+class Item:
+    def __init__(self, id, position, rotation, size):
+        self.id = id
+        self.position = position
+        self.rotation = rotation
+        self.size = size
+
+    def overlaps_with(self, other):
+        for i in range(3):
+            if not (self.position[i] + self.size[i] > other.position[i] and \
+                    other.position[i] + other.size[i] > self.position[i]):
+                return False
+        return True
+
+    def __repr__(self):
+        return f"Item {self.id} - Position: {self.position}, Size: {self.size}"
+
+def filter_overlapping_items(items):
+    filtered_list = []
+    for item in items:
+        if all(not item.overlaps_with(filtered_item) for filtered_item in filtered_list):
+            filtered_list.append(item)
+    return filtered_list
+
+
+
+def visualize_packing_3d(items: List[Item], filename="packing_solution.html"):
     fig = go.Figure()
 
     fig.add_trace(go.Mesh3d(
@@ -153,8 +184,10 @@ def visualize_packing_3d(chromosome, filename="packing_solution.html"):
         color="gray"
     ))
 
-    for i, (x, y, z, rot) in enumerate(chromosome):
-        item_width, item_height, item_depth = items[i]
+    for item in items:
+        x, y, z = item.position
+        item_width, item_height, item_depth = item.size
+        rot = item.rotation
 
         if rot == 90:
             item_width, item_height = item_height, item_width
@@ -214,7 +247,7 @@ def visualize_packing_3d(chromosome, filename="packing_solution.html"):
             x=[x + item_width / 2],
             y=[y + item_height / 2],
             z=[z + item_depth / 2],
-            text=[f'Item {i+1}'],
+            text=[f'Item {item.id}'],
             mode="text",
             showlegend=False
         ))
@@ -237,13 +270,21 @@ def visualize_packing_3d(chromosome, filename="packing_solution.html"):
 
 
 
-
 best_chromosome, best_fitness = run_algorithm()
 
 print("\nBest Packing Solution:")
 print(f"Best Fitness = {best_fitness}")
+all_items = []
 for i, (x, y, z, rot) in enumerate(best_chromosome):
-    item_width, item_height, item_depth = items[i]
-    print(f"Item {i+1} - Position: ({x}, {y}, {z}), Rotation: {rot}°, Size: ({item_width}, {item_height}, {item_depth})")
+    new_item = Item(i+1, (x, y, z), rot, items[i])
+    all_items.append(new_item)
+    print(new_item)
 
-visualize_packing_3d(best_chromosome)
+filtered_items = filter_overlapping_items(all_items)
+
+print("Items packed: " , len(filtered_items))
+
+visualize_packing_3d(filtered_items)
+
+
+
