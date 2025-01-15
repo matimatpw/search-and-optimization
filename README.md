@@ -11,9 +11,13 @@ Wykresy:
 6. refactor tuple from generating to Chromosome class
 7. Parametry wywalic z dataclass
 8. Add typowanie
+9. in visualizer get name file from container name
+10. pdm/poetry 
+
+
 
 ## PYTANIA
 
 1. czy to dockeryzowac jakos?
-2. pomysl - moze zrobic argparse jakos?
-3. makefile?
+2. pomysl - moze zrobic argparse/typer jakos?
+3. makefile? wystarczy do oskryptowania?

@@ -6,7 +6,8 @@ from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
 from Solver import Solver
-
+from plots import Plotter
+import numpy as np
 # Test examples
 
 # items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
@@ -69,22 +70,33 @@ solver = Solver(dataset=dataset, parameters=params)
 
 visualizer = Visualizer(dataset.container, info=f"20x20x20_{dataset.len}Boxes")
 
+def main():
+        
+    best_chromosome, best_fitness = solver.run_algorithm()
 
-best_chromosome, best_fitness = solver.run_algorithm()
+    print("\nBest Packing Solution:")
+    print(f"Best Fitness = {best_fitness}")
+    all_items = []
+    for i, (x, y, z, rot) in enumerate(best_chromosome):
+        new_item = Item(i+1, (x, y, z), rot, dataset.items[i])
+        all_items.append(new_item)
+        print(new_item)
 
-print("\nBest Packing Solution:")
-print(f"Best Fitness = {best_fitness}")
-all_items = []
-for i, (x, y, z, rot) in enumerate(best_chromosome):
-    new_item = Item(i+1, (x, y, z), rot, dataset.items[i])
-    all_items.append(new_item)
-    print(new_item)
+    # filtered_items = filter_overlapping_items(all_items)
 
-# filtered_items = filter_overlapping_items(all_items)
+    # print("Items packed: " , len(filtered_items))
 
-# print("Items packed: " , len(filtered_items))
-
-visualizer.visualize_packing_3d(all_items)
+    visualizer.visualize_packing_3d(all_items)
 
 
+def plots():
+    plotter = Plotter(dataset=test_datasets)
+
+    population_size_range = np.linspace(4, 100, 10, dtype=int)
+
+    plotter.plot_population_vs_fitted_containers(population_size_range)
+
+
+
+plots()
 

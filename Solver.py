@@ -3,6 +3,8 @@ from typing import List
 from dataset import Dataset
 from Parameters import Parameters
 from Item import Item
+import logging
+import time
 
 
 class Solver:
@@ -66,7 +68,7 @@ class Solver:
 
     # Selection: Tournament Selection
     def tournament_selection(self, population):
-        tournament_size = 3
+        tournament_size = 3 # TODO param?
         selected = random.sample(population, tournament_size)
         selected.sort(key=lambda x: self.fitness(x), reverse=True)
         return selected[0], selected[1]
@@ -103,6 +105,8 @@ class Solver:
         population = [self.generate_random_chromosome() for _ in range(self.population_size)]
         best_chromosome = None
         best_fitness = -float('inf')
+        print(f"Running algorithm for population size: {self.population_size}")
+        time.sleep(1)
 
         for generation in range(self.generations):
             new_population = []
