@@ -171,3 +171,4 @@ cython_debug/
 .pypirc
 
 packing_solution.html
+visualizations/*
