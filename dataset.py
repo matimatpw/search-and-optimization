@@ -1,48 +1,56 @@
+from Box import Box
+from Container import Container
+from typing import List
 
 class Dataset:
-    def __init__(self, container_width, container_height, container_depth, items):
-        self.container_width = container_width
-        self.container_height = container_height
-        self.container_depth = container_depth
+    def __init__(self, container, items: List[Box]):
+        self.container = container
         self.items = items
 
 small_items = [
-    (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3)
+    Box(3, 4, 2), Box(2, 2, 3), Box(2, 2, 2), Box(1, 2, 3)
 ]
 
 small_dataset = Dataset(
-    container_width=20,
-    container_height=10,
-    container_depth=4,
+    container=Container(20, 10, 4),
     items=small_items
 )
 
 medium_items = [
-    (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3),
-    (5, 5, 3), (6, 4, 3), (4, 3, 2), (3, 2, 4),
-    (3, 4, 3), (6, 5, 2)
+    Box(3, 4, 2), Box(2, 2, 3), Box(2, 2, 2), Box(1, 2, 3),
+    Box(5, 5, 3), Box(6, 4, 3), Box(4, 3, 2), Box(3, 2, 4),
+    Box(3, 4, 3), Box(6, 5, 2)
 ]
 
 medium_dataset = Dataset(
-    container_width=20,
-    container_height=10,
-    container_depth=4,
+    container=Container(20, 10, 4),
     items=medium_items
 )
 
 full_container_items = [
-    (10, 10, 2), (10, 10, 2), (10, 5, 2), (10, 5, 2),
-    (5, 5, 4), (5, 5, 4), (5, 5, 4), (5, 5, 4),
-    (5, 5, 2), (5, 5, 2), (5, 5, 2), (5, 5, 2),
-    (5, 5, 2), (5, 5, 2)
+    Box(10, 10, 2), Box(10, 10, 2), Box(10, 5, 2), Box(10, 5, 2),
+    Box(5, 5, 4), Box(5, 5, 4), Box(5, 5, 4), Box(5, 5, 4),
+    Box(5, 5, 2), Box(5, 5, 2), Box(5, 5, 2), Box(5, 5, 2),
+    Box(5, 5, 2), Box(5, 5, 2)
 ]
 
-cube = [(10,10,1)] * 10
-print(cube)
-
 full_container_dataset = Dataset(
-    container_width=10,
-    container_height=10,
-    container_depth=10,
+    container=Container(10, 10, 10),
+    items=full_container_items
+)
+
+cube = [Box(10, 10, 1)] * 10
+
+cube_dataset = Dataset(
+    container=Container(10, 10, 10),
     items=cube
+)
+
+items = [
+    Box(10, 10, 10) for _ in range(10)
+]
+
+items_10_10_10 = Dataset(
+    container=Container(20, 20, 20),
+    items=items
 )

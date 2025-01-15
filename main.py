@@ -1,11 +1,10 @@
 import random
 from typing import List
 import plotly.graph_objects as go
+from dataset import items_10_10_10, medium_dataset, full_container_dataset, cube_dataset, Dataset
 
 # Test examples
-container_width = 20
-container_height = 20
-container_depth = 20
+
 # items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
 #          (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2),
 #          (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
@@ -29,16 +28,16 @@ container_depth = 20
 #     (5, 5, 5)
 # ]
 
-items = [
-    (10, 10, 10),
-    (10, 10, 10),
-    (10, 10, 10),
-    (10, 10, 10),
-    (10, 10, 10),
-    (10, 10, 10),
-    (10, 10, 10),
-    (10, 10, 10),
-]
+# items = [
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+# ]
 
 # items = [
 #     (12, 6, 4),
@@ -65,6 +64,14 @@ mutation_rate = 0.05
 crossover_rate = 0.75
 elite_selection_amount = 8
 maximum_mutation_distance = 20
+
+dataset = items_10_10_10
+items = dataset.items
+container = dataset.container
+container_width = container.width
+container_height = container.height
+container_depth = container.depth
+
 
 # Chromosome Representation: List of (x, y, z, rotation) for each item
 def generate_random_chromosome():
