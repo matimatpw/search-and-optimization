@@ -110,8 +110,7 @@ def fitness(chromosome):
         if overlap_penalty == 0 and boundary_penalty == 0:
             packed_items += 1
 
-    return packed_items
-# - (overlap_penalty + boundary_penalty)
+    return packed_items - (boundary_penalty)
 
 # Selection: Tournament Selection
 def tournament_selection(population):
@@ -122,7 +121,7 @@ def tournament_selection(population):
 
 # Crossover: 1-Point Crossover
 def crossover(parent1, parent2):
-    crossover_point = random.randint(1, len(items) - 1)
+    crossover_point = random.randint(0, len(items) - 1)
     child1 = parent1[:crossover_point] + parent2[crossover_point:]
     child2 = parent2[:crossover_point] + parent1[crossover_point:]
     return child1, child2
