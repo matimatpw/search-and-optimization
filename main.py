@@ -159,19 +159,28 @@ def visualize_packing_3d(chromosome, filename="packing_solution.html"):
         if rot == 90:
             item_width, item_height = item_height, item_width
 
-        vertices_x = [x, x + item_width, x + item_width, x, x, x, x + item_width, x + item_width]
-        vertices_y = [y, y, y + item_height, y + item_height, y, y + item_height, y + item_height, y]
-        vertices_z = [z, z, z, z, z + item_depth, z + item_depth, z + item_depth, z]
-
-        faces = [
-            [0, 1, 2, 3], [0, 3, 7, 4], [4, 5, 6, 7], [1, 5, 6, 2],
-            [0, 4, 5, 1], [2, 6, 7, 3]
+        vertices_x = [
+            x, x + item_width, x + item_width, x, x, x + item_width, x + item_width, x
+        ]
+        vertices_y = [
+            y, y, y + item_height, y + item_height, y, y, y + item_height, y + item_height
+        ]
+        vertices_z = [
+            z, z, z, z, z + item_depth, z + item_depth, z + item_depth, z + item_depth
         ]
 
-        triangles = []
-        for f in faces:
-            triangles.append([f[0], f[1], f[2]])
-            triangles.append([f[0], f[2], f[3]])
+        triangles = [
+            (0, 1, 2), (0, 2, 3),
+            (4, 5, 6), (4, 6, 7),
+            (0, 1, 5), (0, 5, 4),
+            (2, 3, 7), (2, 7, 6),
+            (0, 3, 7), (0, 7, 4),
+            (1, 2, 6), (1, 6, 5)
+        ]
+
+        random_color = "rgb({},{},{})".format(
+            random.randint(0, 255), random.randint(0, 255), random.randint(0, 255)
+        )
 
         fig.add_trace(go.Mesh3d(
             x=vertices_x,
@@ -181,8 +190,25 @@ def visualize_packing_3d(chromosome, filename="packing_solution.html"):
             j=[t[1] for t in triangles],
             k=[t[2] for t in triangles],
             opacity=1,
-            color="skyblue"
+            color=random_color,
+            flatshading=True
         ))
+
+        edges = [
+            (0, 1), (1, 2), (2, 3), (3, 0),
+            (4, 5), (5, 6), (6, 7), (7, 4),
+            (0, 4), (1, 5), (2, 6), (3, 7)
+        ]
+
+        for edge in edges:
+            fig.add_trace(go.Scatter3d(
+                x=[vertices_x[edge[0]], vertices_x[edge[1]]],
+                y=[vertices_y[edge[0]], vertices_y[edge[1]]],
+                z=[vertices_z[edge[0]], vertices_z[edge[1]]],
+                mode='lines',
+                line=dict(color='black', width=2),
+                showlegend=False
+            ))
 
         fig.add_trace(go.Scatter3d(
             x=[x + item_width / 2],
@@ -208,6 +234,9 @@ def visualize_packing_3d(chromosome, filename="packing_solution.html"):
     )
 
     fig.write_html(filename)
+
+
+
 
 best_chromosome, best_fitness = run_algorithm()
 
