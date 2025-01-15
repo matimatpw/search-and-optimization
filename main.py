@@ -1,7 +1,7 @@
 import random
 from typing import List
 import plotly.graph_objects as go
-from dataset import items_10_10_10_dataset, cube_dataset, Dataset, C_20_20_20__B_15_ALL_FITS, test_datasets
+from dataset import MUST_ROTATE_DATASET, items_10_10_10_dataset, cube_dataset, Dataset, C_20_20_20__B_15_ALL_FITS, test_datasets, test_dataset2
 from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
@@ -83,7 +83,8 @@ for i, (x, y, z, rot) in enumerate(best_chromosome):
 
 # print("Items packed: " , len(filtered_items))
 
-visualizer.visualize_packing_3d(all_items)
 
+
+visualizer.visualize_packing_3d(all_items)
 
 

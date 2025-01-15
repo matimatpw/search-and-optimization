@@ -20,7 +20,7 @@ class Solver:
         self.maximum_mutation_distance = self._calculate_maximum_mutation_distance(dataset)
 
     def _calculate_maximum_mutation_distance(self, dataset: Dataset):
-        return sum(dataset.container.width, dataset.container.height, dataset.container.depth) / 3
+        return round((dataset.container.width + dataset.container.height + dataset.container.depth) / 3, 0)
 
     # Chromosome Representation: List of (x, y, z, rotation) for each item
     def generate_random_chromosome(self):

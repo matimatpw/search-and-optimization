@@ -12,9 +12,8 @@ class Parameters:
     elite_selection_amount: int - represents the number of elite individuals to select
     maximum_mutation_distance: int - represents the maximum distance for a mutation
     """
-    population_size : int =  100
+    population_size : int = 100
     generations : int = 1000
-    mutation_rate : float = 0.05
-    crossover_rate : float = 0.75
+    mutation_rate : float = 0.1
+    crossover_rate : float = 0.6
     elite_selection_amount : int = 8
-    maximum_mutation_distance : int = 20

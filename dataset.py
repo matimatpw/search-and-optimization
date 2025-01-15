@@ -108,6 +108,19 @@ boxes_15_diff = [
     (6, 6, 4)
 ]
 
+boxes_rotate_diff = [
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+]
+
 C_20_20_20__B_15_ALL_FITS = create_dataset(
     container_dimensions=(20, 20, 20),
     item_dimensions=boxes_15_diff
@@ -116,4 +129,14 @@ C_20_20_20__B_15_ALL_FITS = create_dataset(
 test_datasets = create_dataset(
     container_dimensions=(20, 20, 20),
     item_dimensions=boxes_8_cubes
+)
+
+test_dataset2 = create_dataset(
+    container_dimensions=(30, 10, 30),
+    item_dimensions=boxes_15_diff
+)
+
+MUST_ROTATE_DATASET = create_dataset(
+    container_dimensions=(10, 10, 1),
+    item_dimensions=boxes_rotate_diff
 )
