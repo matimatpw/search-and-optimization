@@ -66,7 +66,6 @@ params = Parameters()
 solver = Solver(dataset=dataset, parameters=params)
 
 
-
 visualizer = Visualizer(dataset.container, info=f"20x20x20_{dataset.len}Boxes")
 
 

@@ -41,7 +41,7 @@ full_container_items_dimensions = [
     (5, 5, 2), (5, 5, 2)
 ]
 
-cube_items_dimensions = [(10, 10, 1)] * 10  
+cube_items_dimensions = [(10, 10, 1)] * 10
 items_10_10_10_dimensions = [(10, 10, 10)] * 10
 
 cube_dataset = create_dataset(

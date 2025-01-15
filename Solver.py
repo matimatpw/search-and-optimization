@@ -6,18 +6,21 @@ from Item import Item
 
 
 class Solver:
-    def __init__(self, dataset: Dataset, 
+    def __init__(self, dataset: Dataset,
                  parameters: Parameters):
         self.items = dataset.items
         self.container_width = dataset.container.width
-        self.container_height =dataset.container.height
+        self.container_height = dataset.container.height
         self.container_depth = dataset.container.depth
         self.population_size = parameters.population_size
         self.generations = parameters.generations
         self.mutation_rate = parameters.mutation_rate
         self.crossover_rate = parameters.crossover_rate
         self.elite_selection_amount = parameters.elite_selection_amount
-        self.maximum_mutation_distance = parameters.maximum_mutation_distance
+        self.maximum_mutation_distance = self._calculate_maximum_mutation_distance(dataset)
+
+    def _calculate_maximum_mutation_distance(self, dataset: Dataset):
+        return sum(dataset.container.width, dataset.container.height, dataset.container.depth) / 3
 
     # Chromosome Representation: List of (x, y, z, rotation) for each item
     def generate_random_chromosome(self):
@@ -119,7 +122,7 @@ class Solver:
             if best_fitness == len(self.items):
                 break
 
-            # Elite chromosome goes to next population always
+            # Elite chromosomes goes to next population always
             for index in range(self.elite_selection_amount):
                 elite_chromosome = population[index]
                 new_population.append(elite_chromosome)
