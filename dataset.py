@@ -37,7 +37,7 @@ full_container_items = [
     (5, 5, 2), (5, 5, 2)
 ]
 
-cube = [(5,5,4)] * 10
+cube = [(10,10,1)] * 10
 print(cube)
 
 full_container_dataset = Dataset(
