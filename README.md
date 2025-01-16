@@ -16,6 +16,8 @@ Wykresy:
 
 
 
+
+
 ## PYTANIA
 
 1. czy to dockeryzowac jakos?

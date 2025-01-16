@@ -15,13 +15,13 @@ class Parameters:
     def __init__(self, 
         population_size: int = 100, 
         generations: int = 1000,
-        mutation_rate: float = 0.05,
-        crossover_rate: float = 0.75, 
+        mutation_rate: float = 0.1,
+        crossover_rate: float = 0.6, 
         elite_selection_amount: int = 8,
-        maximum_mutation_distance: int = 20 ):
+        ):
             self.population_size = population_size if population_size > 3 else 4
             self.generations = generations
             self.mutation_rate = mutation_rate
             self.crossover_rate = crossover_rate
             self.elite_selection_amount = elite_selection_amount if self.population_size >= elite_selection_amount else self.population_size - 1
-            self.maximum_mutation_distance = maximum_mutation_distance
+            

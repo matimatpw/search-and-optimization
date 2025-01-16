@@ -5,12 +5,6 @@ class Item:
         self.rotation = rotation
         self.size = size
 
-    def overlaps_with(self, other):
-        for i in range(3):
-            if not (self.position[i] + self.size[i] > other.position[i] and \
-                    other.position[i] + other.size[i] > self.position[i]):
-                return False
-        return True
 
     def __repr__(self):
-        return f"Item {self.id} - Position: {self.position}, Size: {self.size}"
+        return f"Item {self.id} - Position: {self.position}, Rotation: {self.rotation}, Size: {self.size}"

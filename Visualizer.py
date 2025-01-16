@@ -14,7 +14,7 @@ class Visualizer:
         self.container_depth = container.depth
         self.path_prefix = "visualizations/"
         self.info = info
-        
+
 
     def visualize_packing_3d(self, items: List[Item], * , filename: str ="visualize"):
         fig = go.Figure()
@@ -65,7 +65,7 @@ class Visualizer:
                 i=[t[0] for t in triangles],
                 j=[t[1] for t in triangles],
                 k=[t[2] for t in triangles],
-                opacity=1,
+                opacity=0.7,
                 color=random_color,
                 flatshading=True
             ))

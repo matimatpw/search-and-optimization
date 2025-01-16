@@ -41,7 +41,7 @@ full_container_items_dimensions = [
     (5, 5, 2), (5, 5, 2)
 ]
 
-cube_items_dimensions = [(10, 10, 1)] * 10  
+cube_items_dimensions = [(10, 10, 1)] * 10
 items_10_10_10_dimensions = [(10, 10, 10)] * 10
 
 cube_dataset = create_dataset(
@@ -108,8 +108,35 @@ boxes_15_diff = [
     (6, 6, 4)
 ]
 
+boxes_rotate_diff = [
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+]
+
+FILL_EVERYTING_DATASET = [
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+]
+
 C_20_20_20__B_15_ALL_FITS = create_dataset(
-    container_dimensions=(20, 20, 20),
+    container_dimensions=(20, 20, 10),
     item_dimensions=boxes_15_diff
 )
 
@@ -121,4 +148,20 @@ C_20_20_10__B_15_ALL_FITS = create_dataset(
 test_datasets = create_dataset(
     container_dimensions=(20, 20, 20),
     item_dimensions=boxes_8_cubes
+)
+
+test_dataset2 = create_dataset(
+    container_dimensions=(30, 10, 30),
+    item_dimensions=boxes_15_diff
+)
+
+MUST_ROTATE_DATASET = create_dataset(
+    container_dimensions=(10, 10, 1),
+    item_dimensions=boxes_rotate_diff
+)
+
+
+GIGA_DATASET = create_dataset(
+    container_dimensions=(10, 10, 1),
+    item_dimensions=FILL_EVERYTING_DATASET
 )
