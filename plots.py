@@ -30,6 +30,7 @@ class Plotter:
         y_values = []
 
         for param_value in param_range:
+            print(f"Running algorithm with {param_name} = {param_value}...")
             params = Parameters(**{param_name: param_value})
             solver = Solver(dataset=self.dataset, parameters=params)
             
