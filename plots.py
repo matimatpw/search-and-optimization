@@ -5,6 +5,7 @@ from dataset import Dataset
 import os
 import numpy as np
 import enum
+from typing import Union, List
 
 
 class PlotType(enum.Enum):
@@ -13,8 +14,8 @@ class PlotType(enum.Enum):
 
 
 class Plotter:
-    def __init__(self, dataset: Dataset, prefix="plots/"):
-        self.dataset = dataset
+    def __init__(self, dataset: Union[Dataset, List[Dataset]], prefix="plots/"):
+        self.datasets = dataset if isinstance(dataset, list) else [dataset]
         self.prefix = prefix
 
     def plot_parameter_vs_metric(
@@ -33,29 +34,38 @@ class Plotter:
         filename_suffix: An optional suffix to append to the plot filename for better differentiation.
         """
         x_values = []
-        y_values = []
+        avg_y_values = []
 
         for param_value in param_range:
-            print(f"Running algorithm with {param_name} = {param_value}...")
-            params = Parameters(**{param_name: param_value})
-            solver = Solver(dataset=self.dataset, parameters=params)
+            print(f"Running plotter with {param_name} = {param_value}...")
 
-            *_, best_fitness, generations = solver.run_algorithm()
+            y_values_for_param = []
 
+            for ds in self.datasets:
+                print(f"Running algorithm for dataset {ds} ...")
+                params = Parameters(**{param_name: param_value})
+                print(ds)
+                solver = Solver(dataset=ds, parameters=params)
+
+                *_, best_fitness, generations = solver.run_algorithm()
+
+                if plot_type == PlotType.FIT_CONTAINERS:
+                    y_values_for_param.append(best_fitness)
+                elif plot_type == PlotType.GENERATIONS:
+                    y_values_for_param.append(generations)
+
+            avg_y_value = np.mean(y_values_for_param)
+            avg_y_values.append(avg_y_value)
             x_values.append(param_value)
-            if plot_type == PlotType.FIT_CONTAINERS:
-                y_values.append(best_fitness)
-            elif plot_type == PlotType.GENERATIONS:
-                y_values.append(generations)
 
         if plot_type == PlotType.FIT_CONTAINERS:
             plot_title = f"{param_name.replace('_', ' ').title()} vs Fitted Containers"
-            ylabel = "Number of Containers Fitted"
+            ylabel = "Average Number of Containers Fitted"
         elif plot_type == PlotType.GENERATIONS:
             plot_title = f"{param_name.replace('_', ' ').title()} vs Generations"
-            ylabel = "Number of Generations"
+            ylabel = "Average Number of Generations"
 
-        plt.plot(x_values, y_values, marker="o", linestyle="-", color="b")
+        plt.plot(x_values, avg_y_values, marker="o", linestyle="-", color="b")
         plt.title(plot_title)
         plt.xlabel(param_name.replace("_", " ").title())
         plt.ylabel(ylabel)

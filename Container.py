@@ -18,3 +18,7 @@ class Container:
         self.height = height
         self.depth = depth
         self.boxes = []
+
+
+    def __str__(self):
+        return f"Container: {self.width}x{self.height}x{self.depth}"
