@@ -9,8 +9,7 @@ import time
 
 
 class Solver:
-    def __init__(self, dataset: Dataset,
-                 parameters: Parameters):
+    def __init__(self, dataset: Dataset, parameters: Parameters):
         self.items = dataset.items
         self.container_width = dataset.container.width
         self.container_height = dataset.container.height
@@ -20,10 +19,20 @@ class Solver:
         self.mutation_rate = parameters.mutation_rate
         self.crossover_rate = parameters.crossover_rate
         self.elite_selection_amount = parameters.elite_selection_amount
-        self.maximum_mutation_distance = self._calculate_maximum_mutation_distance(dataset)
+        self.maximum_mutation_distance = self._calculate_maximum_mutation_distance(
+            dataset
+        )
 
     def _calculate_maximum_mutation_distance(self, dataset: Dataset):
-        return round((dataset.container.width + dataset.container.height + dataset.container.depth) / 3, 0)
+        return round(
+            (
+                dataset.container.width
+                + dataset.container.height
+                + dataset.container.depth
+            )
+            / 3,
+            0,
+        )
 
     # Chromosome Representation: List of (x, y, z, rotation) for each item
     def generate_random_chromosome(self):
@@ -48,7 +57,11 @@ class Solver:
                 width, height = height, width
 
             # Check boundary violation
-            if x + width > self.container_width or y + height > self.container_height or z + depth > self.container_depth:
+            if (
+                x + width > self.container_width
+                or y + height > self.container_height
+                or z + depth > self.container_depth
+            ):
                 boundary_penalty += 1
                 continue
 
@@ -59,9 +72,14 @@ class Solver:
                 if rot2 == 90:
                     width2, height2 = height2, width2
 
-                if not (x + width <= x2 or x >= x2 + width2 or
-                        y + height <= y2 or y >= y2 + height2 or
-                        z + depth <= z2 or z >= z2 + depth2):
+                if not (
+                    x + width <= x2
+                    or x >= x2 + width2
+                    or y + height <= y2
+                    or y >= y2 + height2
+                    or z + depth <= z2
+                    or z >= z2 + depth2
+                ):
                     overlap_penalty += 1
                     break
 
@@ -72,7 +90,7 @@ class Solver:
 
     # Selection: Tournament Selection
     def tournament_selection(self, population):
-        tournament_size = 3 # TODO param?
+        tournament_size = 3  # TODO param?
         selected = random.sample(population, tournament_size)
         selected.sort(key=lambda x: self.fitness(x), reverse=True)
         return selected[0], selected[1]
@@ -91,9 +109,15 @@ class Solver:
             x, y, z, rot = chromosome[index]
             item_width, item_height, item_depth = self.items[index]
 
-            new_x = x + random.randint(-self.maximum_mutation_distance, self.maximum_mutation_distance)
-            new_y = y + random.randint(-self.maximum_mutation_distance, self.maximum_mutation_distance)
-            new_z = z + random.randint(-self.maximum_mutation_distance, self.maximum_mutation_distance)
+            new_x = x + random.randint(
+                -self.maximum_mutation_distance, self.maximum_mutation_distance
+            )
+            new_y = y + random.randint(
+                -self.maximum_mutation_distance, self.maximum_mutation_distance
+            )
+            new_z = z + random.randint(
+                -self.maximum_mutation_distance, self.maximum_mutation_distance
+            )
 
             new_x = max(0, min(new_x, self.container_width - item_width))
             new_y = max(0, min(new_y, self.container_height - item_height))
@@ -106,9 +130,11 @@ class Solver:
         return chromosome
 
     def run_algorithm(self):
-        population = [self.generate_random_chromosome() for _ in range(self.population_size)]
+        population = [
+            self.generate_random_chromosome() for _ in range(self.population_size)
+        ]
         best_chromosome = None
-        best_fitness = -float('inf')
+        best_fitness = -float("inf")
         print(f"Running algorithm for population size: {self.population_size}")
         time.sleep(1)
 
@@ -159,7 +185,9 @@ class Solver:
                 overlap_dict[item1.id].append(item2.id)
 
         while True:
-            item_to_remove = max(overlap_dict, key=lambda id_: len(overlap_dict[id_]), default=None)
+            item_to_remove = max(
+                overlap_dict, key=lambda id_: len(overlap_dict[id_]), default=None
+            )
             if item_to_remove is None or len(overlap_dict[item_to_remove]) == 0:
                 break
 
@@ -188,7 +216,11 @@ def are_items_overlapping(item1, item2):
     if rot2 == 90:
         width2, height2 = height2, width2
 
-    return not (x1 + width1 <= x2 or x1 >= x2 + width2 or
-            y1 + height1 <= y2 or y1 >= y2 + height2 or
-            z1 + depth1 <= z2 or z1 >= z2 + depth2)
-
+    return not (
+        x1 + width1 <= x2
+        or x1 >= x2 + width2
+        or y1 + height1 <= y2
+        or y1 >= y2 + height2
+        or z1 + depth1 <= z2
+        or z1 >= z2 + depth2
+    )
