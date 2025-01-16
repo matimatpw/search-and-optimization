@@ -14,16 +14,71 @@ from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
 from Solver import Solver
-from plots import PlotType
+from plots import Plotter, PlotType
+import numpy as np
 
+# Test examples
 
+# items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+#          (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2),
+#          (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+#          (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)
+#          ]  # (width, height, depth)
+# items = [
+#     (10, 10, 10),
+#     (10, 10, 5),
+#     (10, 10, 5),
+#     (10, 5, 5),
+#     (10, 5, 5),
+#     (10, 5, 5),
+#     (10, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (5, 5, 5)
+# ]
 
-dataset = FILLED_DATASET
+# items = [
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+#     (10, 10, 10),
+# ]
+
+# items = [
+#     (12, 6, 4),
+#     (10, 7, 5),
+#     (8, 8, 4),
+#     (10, 5, 3),
+#     (6, 6, 6),
+#     (6, 6, 6),
+#     (8, 5, 4),
+#     (8, 4, 5),
+#     (5, 5, 5),
+#     (7, 5, 3),
+#     (6, 6, 3),
+#     (7, 4, 3),
+#     (5, 5, 5),
+#     (5, 5, 5),
+#     (6, 6, 4)
+# ]
+
+from dataset import input_dataset
+dataset = input_dataset
+# giga_dataset = GIGA_DATASET
 params = Parameters()
 solver = Solver(dataset=dataset, parameters=params)
 
 
-visualizer = Visualizer(dataset.container, info="solution")
+visualizer = Visualizer(dataset.container, info=f"20x20x10_{dataset.len}Boxes")
 
 
 def main():
@@ -69,3 +124,5 @@ main()
 #     )
 
 
+# plots()
+main()

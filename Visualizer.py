@@ -4,6 +4,7 @@ from typing import List
 from Container import Container
 from Item import Item
 import os
+from datetime import datetime as dt
 
 
 class Visualizer:
@@ -173,7 +174,8 @@ class Visualizer:
             scene_camera=dict(eye=dict(x=1.5, y=1.5, z=1.5)),
         )
 
-        output_path = self.path_prefix + filename + self.info + ".html"
+        datetime = dt.now().strftime("%Y-%m-%d %H:%M:%S")
+        output_path = self.path_prefix + filename + datetime + ".html"
 
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
