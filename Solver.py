@@ -1,24 +1,29 @@
+from itertools import product
 import random
 from typing import List
-from Container import Container
-from dataset import items_10_10_10, medium_dataset, full_container_dataset, cube_dataset, Dataset
+from dataset import Dataset
 from Parameters import Parameters
 from Item import Item
+import logging
+import time
 
 
 class Solver:
-    def __init__(self, dataset: Dataset, 
+    def __init__(self, dataset: Dataset,
                  parameters: Parameters):
         self.items = dataset.items
         self.container_width = dataset.container.width
-        self.container_height =dataset.container.height
+        self.container_height = dataset.container.height
         self.container_depth = dataset.container.depth
         self.population_size = parameters.population_size
         self.generations = parameters.generations
         self.mutation_rate = parameters.mutation_rate
         self.crossover_rate = parameters.crossover_rate
         self.elite_selection_amount = parameters.elite_selection_amount
-        self.maximum_mutation_distance = parameters.maximum_mutation_distance
+        self.maximum_mutation_distance = self._calculate_maximum_mutation_distance(dataset)
+
+    def _calculate_maximum_mutation_distance(self, dataset: Dataset):
+        return round((dataset.container.width + dataset.container.height + dataset.container.depth) / 3, 0)
 
     # Chromosome Representation: List of (x, y, z, rotation) for each item
     def generate_random_chromosome(self):
@@ -63,11 +68,11 @@ class Solver:
             if overlap_penalty == 0 and boundary_penalty == 0:
                 packed_items += 1
 
-        return packed_items - (boundary_penalty)
+        return packed_items - (boundary_penalty + overlap_penalty)
 
     # Selection: Tournament Selection
     def tournament_selection(self, population):
-        tournament_size = 3
+        tournament_size = 3 # TODO param?
         selected = random.sample(population, tournament_size)
         selected.sort(key=lambda x: self.fitness(x), reverse=True)
         return selected[0], selected[1]
@@ -104,6 +109,8 @@ class Solver:
         population = [self.generate_random_chromosome() for _ in range(self.population_size)]
         best_chromosome = None
         best_fitness = -float('inf')
+        print(f"Running algorithm for population size: {self.population_size}")
+        time.sleep(1)
 
         for generation in range(self.generations):
             new_population = []
@@ -112,7 +119,7 @@ class Solver:
             current_best_fitness = self.fitness(population[0])
             print(f"Generation {generation}: Best Fitness = {current_best_fitness}")
 
-            if current_best_fitness > best_fitness:
+            if current_best_fitness >= best_fitness:
                 best_fitness = current_best_fitness
                 best_chromosome = population[0]
 
@@ -120,7 +127,7 @@ class Solver:
             if best_fitness == len(self.items):
                 break
 
-            # Elite chromosome goes to next population always
+            # Elite chromosomes goes to next population always
             for index in range(self.elite_selection_amount):
                 elite_chromosome = population[index]
                 new_population.append(elite_chromosome)
@@ -142,12 +149,46 @@ class Solver:
 
             population = new_population
 
-        return best_chromosome, best_fitness
+        return best_chromosome, best_fitness, generation
 
-    @classmethod
-    def filter_overlapping_items(cls, items: List[Item]):
-        filtered_list = []
-        for item in items:
-            if all(not item.overlaps_with(filtered_item) for filtered_item in filtered_list):
-                filtered_list.append(item)
-        return filtered_list
+    @staticmethod
+    def filter_overlapping_items(items: List[Item]):
+        overlap_dict = {item.id: [] for item in items}
+        for item1, item2 in product(items, repeat=2):
+            if item1.id != item2.id and are_items_overlapping(item1, item2):
+                overlap_dict[item1.id].append(item2.id)
+
+        while True:
+            item_to_remove = max(overlap_dict, key=lambda id_: len(overlap_dict[id_]), default=None)
+            if item_to_remove is None or len(overlap_dict[item_to_remove]) == 0:
+                break
+
+            del overlap_dict[item_to_remove]
+
+            for key in overlap_dict.keys():
+                if item_to_remove in overlap_dict[key]:
+                    overlap_dict[key].remove(item_to_remove)
+
+            items = [item for item in items if item.id != item_to_remove]
+
+        return items
+
+
+def are_items_overlapping(item1, item2):
+    x1, y1, z1 = item1.position
+    rot1 = item1.rotation
+    width1, height1, depth1 = item1.size
+
+    if rot1 == 90:
+        width1, height1 = height1, width1
+
+    x2, y2, z2 = item2.position
+    rot2 = item2.rotation
+    width2, height2, depth2 = item2.size
+    if rot2 == 90:
+        width2, height2 = height2, width2
+
+    return not (x1 + width1 <= x2 or x1 >= x2 + width2 or
+            y1 + height1 <= y2 or y1 >= y2 + height2 or
+            z1 + depth1 <= z2 or z1 >= z2 + depth2)
+

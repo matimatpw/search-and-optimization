@@ -3,54 +3,165 @@ from Container import Container
 from typing import List
 
 class Dataset:
-    def __init__(self, container : Container, items: List[Box]):
-        self.container : Container= container
+    def __init__(self, container: Container, items: List[Box]):
+        self.container: Container = container
         self.items = items
 
-small_items = [
-    Box(3, 4, 2), Box(2, 2, 3), Box(2, 2, 2), Box(1, 2, 3)
+    @property
+    def len(self):
+        return len(self.items)
+
+def create_dataset(container_dimensions: tuple, item_dimensions: List[tuple], count: int = 1) -> Dataset:
+    """
+    Utility function to create a dataset with the provided container and box dimensions.
+    :param container_dimensions: Tuple representing the container dimensions (width, height, depth).
+    :param item_dimensions: List of tuples representing the dimensions of the boxes to be added in the dataset.
+    :param count: The number of times to repeat each box (default is 1).
+    :return: Dataset object containing the container and the boxes.
+    """
+    container = Container(*container_dimensions)
+    items = [Box(*dim) for dim in item_dimensions for _ in range(count)]
+    return Dataset(container=container, items=items)
+
+
+small_items_dimensions = [
+    (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3)
 ]
 
-small_dataset = Dataset(
-    container=Container(20, 10, 4),
-    items=small_items
-)
-
-medium_items = [
-    Box(3, 4, 2), Box(2, 2, 3), Box(2, 2, 2), Box(1, 2, 3),
-    Box(5, 5, 3), Box(6, 4, 3), Box(4, 3, 2), Box(3, 2, 4),
-    Box(3, 4, 3), Box(6, 5, 2)
+medium_items_dimensions = [
+    (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3),
+    (5, 5, 3), (6, 4, 3), (4, 3, 2), (3, 2, 4),
+    (3, 4, 3), (6, 5, 2)
 ]
 
-medium_dataset = Dataset(
-    container=Container(20, 10, 4),
-    items=medium_items
-)
-
-full_container_items = [
-    Box(10, 10, 2), Box(10, 10, 2), Box(10, 5, 2), Box(10, 5, 2),
-    Box(5, 5, 4), Box(5, 5, 4), Box(5, 5, 4), Box(5, 5, 4),
-    Box(5, 5, 2), Box(5, 5, 2), Box(5, 5, 2), Box(5, 5, 2),
-    Box(5, 5, 2), Box(5, 5, 2)
+full_container_items_dimensions = [
+    (10, 10, 2), (10, 10, 2), (10, 5, 2), (10, 5, 2),
+    (5, 5, 4), (5, 5, 4), (5, 5, 4), (5, 5, 4),
+    (5, 5, 2), (5, 5, 2), (5, 5, 2), (5, 5, 2),
+    (5, 5, 2), (5, 5, 2)
 ]
 
-full_container_dataset = Dataset(
-    container=Container(10, 10, 10),
-    items=full_container_items
+cube_items_dimensions = [(10, 10, 1)] * 10
+items_10_10_10_dimensions = [(10, 10, 10)] * 10
+
+cube_dataset = create_dataset(
+    container_dimensions=(10, 10, 10),
+    item_dimensions=cube_items_dimensions
 )
 
-cube = [Box(10, 10, 1)] * 10
-
-cube_dataset = Dataset(
-    container=Container(10, 10, 10),
-    items=cube
+items_10_10_10_dataset = create_dataset(
+    container_dimensions=(20, 20, 20),
+    item_dimensions=items_10_10_10_dimensions
 )
 
-items = [
-    Box(10, 10, 10) for _ in range(10)
+
+boxes_22_diff = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+         (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2),
+         (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
+         (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)
+         ]  # (width, height, depth)
+
+boxes_15_diff = [
+    (10, 10, 10),
+    (10, 10, 5),
+    (10, 10, 5),
+    (10, 5, 5),
+    (10, 5, 5),
+    (10, 5, 5),
+    (10, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5),
+    (5, 5, 5)
 ]
 
-items_10_10_10 = Dataset(
-    container=Container(20, 20, 20),
-    items=items
+boxes_8_cubes = [
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+    (10, 10, 10),
+]
+
+boxes_15_diff = [
+    (12, 6, 4),
+    (10, 7, 5),
+    (8, 8, 4),
+    (10, 5, 3),
+    (6, 6, 6),
+    (6, 6, 6),
+    (8, 5, 4),
+    (8, 4, 5),
+    (5, 5, 5),
+    (7, 5, 3),
+    (6, 6, 3),
+    (7, 4, 3),
+    (5, 5, 5),
+    (5, 5, 5),
+    (6, 6, 4)
+]
+
+boxes_rotate_diff = [
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+]
+
+FILL_EVERYTING_DATASET = [
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+    (10, 1, 1),
+]
+
+C_20_20_20__B_15_ALL_FITS = create_dataset(
+    container_dimensions=(20, 20, 10),
+    item_dimensions=boxes_15_diff
+)
+
+C_20_20_10__B_15_ALL_FITS = create_dataset(
+    container_dimensions=(20, 20, 10),
+    item_dimensions=boxes_15_diff
+)
+
+test_datasets = create_dataset(
+    container_dimensions=(20, 20, 20),
+    item_dimensions=boxes_8_cubes
+)
+
+test_dataset2 = create_dataset(
+    container_dimensions=(30, 10, 30),
+    item_dimensions=boxes_15_diff
+)
+
+MUST_ROTATE_DATASET = create_dataset(
+    container_dimensions=(10, 10, 1),
+    item_dimensions=boxes_rotate_diff
+)
+
+
+GIGA_DATASET = create_dataset(
+    container_dimensions=(10, 10, 1),
+    item_dimensions=FILL_EVERYTING_DATASET
 )

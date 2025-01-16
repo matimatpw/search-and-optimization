@@ -1,11 +1,13 @@
 import random
 from typing import List
 import plotly.graph_objects as go
-from dataset import items_10_10_10, medium_dataset, full_container_dataset, cube_dataset, Dataset
+from dataset import items_10_10_10_dataset, cube_dataset, Dataset, C_20_20_20__B_15_ALL_FITS, test_datasets, C_20_20_10__B_15_ALL_FITS
 from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
 from Solver import Solver
+from plots import Plotter, PlotType
+import numpy as np
 
 # Test examples
 
@@ -61,50 +63,47 @@ from Solver import Solver
 #     (6, 6, 4)
 # ]
 
-# Parameters
+dataset = C_20_20_10__B_15_ALL_FITS
 params = Parameters()
-
-# population_size = params.population_size
-# generations = params.generations
-# mutation_rate = params.mutation_rate
-# crossover_rate =params.crossover_rate
-# elite_selection_amount = params.elite_selection_amount
-# maximum_mutation_distance = params.maximum_mutation_distance
-
-# dataset = items_10_10_10
-# items = dataset.items
-# container = dataset.container
-# container_width = container.width
-# container_height = container.height
-# container_depth = container.depth
+solver = Solver(dataset=dataset, parameters=params)
 
 
-solver = Solver(dataset=items_10_10_10, parameters=params)
+visualizer = Visualizer(dataset.container, info=f"20x20x10_{dataset.len}Boxes")
+
+visualizer = Visualizer(dataset.container, info=f"20x20x10_{dataset.len}Boxes")
+
+def main():
+        
+    best_chromosome, best_fitness, generations = solver.run_algorithm()
+
+    print("\nBest Packing Solution:")
+    print(f"Best Fitness = {best_fitness}")
+    all_items = []
+    for i, (x, y, z, rot) in enumerate(best_chromosome):
+        new_item = Item(i+1, (x, y, z), rot, dataset.items[i])
+        all_items.append(new_item)
+        print(new_item)
+
+    # filtered_items = filter_overlapping_items(all_items)
+
+    # print("Items packed: " , len(filtered_items))
+
+    visualizer.visualize_packing_3d(all_items)
 
 
+def plots():
+    plotter = Plotter(dataset=C_20_20_10__B_15_ALL_FITS)
 
-visualizer = Visualizer(items_10_10_10.container)
+    population_size_range = np.linspace(4, 100, 10, dtype=int)
+    generations_range = np.linspace(200, 2000, 200, dtype=int)
+    mutation_rate_range = np.linspace(0.01, 0.1, 10)
+    crossover_rate_range = np.linspace(0.1, 1., 10)
+    elite_selection_amount_range = np.linspace(1, 10, 10, dtype=int)
+    maximum_mutation_distance_range = np.linspace(1, 50, 10, dtype=int)
 
-
-
-
-
-
-best_chromosome, best_fitness = solver.run_algorithm()
-
-print("\nBest Packing Solution:")
-print(f"Best Fitness = {best_fitness}")
-all_items = []
-for i, (x, y, z, rot) in enumerate(best_chromosome):
-    new_item = Item(i+1, (x, y, z), rot, items_10_10_10.items[i])
-    all_items.append(new_item)
-    print(new_item)
-
-# filtered_items = filter_overlapping_items(all_items)
-
-# print("Items packed: " , len(filtered_items))
-
-visualizer.visualize_packing_3d(all_items)
+    plotter.plot_parameter_vs_metric(population_size_range, param_name="population_size", plot_type=PlotType.FIT_CONTAINERS)
 
 
 
+# plots()
+main()
