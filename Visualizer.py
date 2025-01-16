@@ -57,11 +57,7 @@ class Visualizer:
 
         for item in items:
             x, y, z = item.position
-            item_width, item_height, item_depth = item.size
-            rot = item.rotation
-
-            if rot == 90:
-                item_width, item_height = item_height, item_width
+            item_width, item_height, item_depth = item.rotation
 
             vertices_x = [
                 x,

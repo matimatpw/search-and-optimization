@@ -1,3 +1,4 @@
+import random
 from Box import Box
 from Container import Container
 from typing import List
@@ -6,7 +7,7 @@ from typing import List
 class Dataset:
     def __init__(self, container: Container, items: List[Box]):
         self.container: Container = container
-        self.items = items
+        self.items = sorted(items, key=lambda x: (x[2], x[1], x[0]))
 
     @property
     def len(self):
@@ -27,6 +28,45 @@ def create_dataset(
     items = [Box(*dim) for dim in item_dimensions for _ in range(count)]
     return Dataset(container=container, items=items)
 
+
+def generate_exact_dataset(container_size, item_size_range=(1, 4)):
+    """
+    Generate a dataset for a 3D bin packing problem where items exactly fill the container.
+
+    :param container_size: Tuple (width, height, depth) representing the container dimensions.
+    :param item_size_range: Tuple (min_size, max_size) defining the range for generated cuboid dimensions.
+    :return: A list of cuboids with dimensions that perfectly fit the container.
+    """
+    container_volume = container_size[0] * container_size[1] * container_size[2]
+    cuboids = []
+
+    total_volume = 0
+    min_size, max_size = item_size_range
+
+    while total_volume < container_volume:
+        cuboid_width = random.randint(min_size, max_size)
+        cuboid_height = random.randint(min_size, max_size)
+        cuboid_depth = random.randint(min_size, max_size)
+
+        cuboid_volume = cuboid_width * cuboid_height * cuboid_depth
+
+        if total_volume + cuboid_volume <= container_volume:
+            cuboids.append((cuboid_width, cuboid_height, cuboid_depth))
+            total_volume += cuboid_volume
+
+    print(len(cuboids))
+    return cuboids
+
+
+
+
+container_size = (20, 20, 20)
+full_set = generate_exact_dataset(container_size, (1, 7))
+
+FILLED_DATASET = create_dataset(
+    container_dimensions=container_size,
+    item_dimensions=full_set
+)
 
 small_items_dimensions = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3)]
 
@@ -96,24 +136,6 @@ boxes_22_diff = [
     (3, 4, 3),
     (3, 4, 2),
 ]  # (width, height, depth)
-
-boxes_15_diff = [
-    (10, 10, 10),
-    (10, 10, 5),
-    (10, 10, 5),
-    (10, 5, 5),
-    (10, 5, 5),
-    (10, 5, 5),
-    (10, 5, 5),
-    (5, 5, 5),
-    (5, 5, 5),
-    (5, 5, 5),
-    (5, 5, 5),
-    (5, 5, 5),
-    (5, 5, 5),
-    (5, 5, 5),
-    (5, 5, 5),
-]
 
 boxes_8_cubes = [
     (10, 10, 10),

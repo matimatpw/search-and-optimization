@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+from Item import Item
 from Solver import Solver
 from Parameters import Parameters
 from dataset import Dataset
@@ -32,6 +33,7 @@ class Plotter:
         plot_type: The type of plot to generate (either 'fitted_containers' or 'generations').
         filename_suffix: An optional suffix to append to the plot filename for better differentiation.
         """
+        REPETITIONS_PER_PARAMETER_VALUE = 10
         x_values = []
         y_values = []
 
@@ -40,17 +42,34 @@ class Plotter:
             params = Parameters(**{param_name: param_value})
             solver = Solver(dataset=self.dataset, parameters=params)
 
-            *_, best_fitness, generations = solver.run_algorithm()
+            avg_containers_packed = 0
+            avg_generations = 0
+            for _ in range(REPETITIONS_PER_PARAMETER_VALUE):
+                best_chromosome, _, generations = solver.run_algorithm()
+
+                avg_generations += generations
+
+                all_items = []
+                for i, (x, y, z, rot) in enumerate(best_chromosome):
+                    new_item = Item(i + 1, (x, y, z), rot, self.dataset.items[i])
+                    all_items.append(new_item)
+
+                avg_containers_packed += len(Solver.filter_overlapping_items(all_items))
+
+
+            avg_containers_packed = avg_containers_packed / REPETITIONS_PER_PARAMETER_VALUE
+            avg_generations = avg_generations / REPETITIONS_PER_PARAMETER_VALUE
+
 
             x_values.append(param_value)
             if plot_type == PlotType.FIT_CONTAINERS:
-                y_values.append(best_fitness)
+                y_values.append(avg_containers_packed)
             elif plot_type == PlotType.GENERATIONS:
                 y_values.append(generations)
 
         if plot_type == PlotType.FIT_CONTAINERS:
-            plot_title = f"{param_name.replace('_', ' ').title()} vs Fitted Containers"
-            ylabel = "Number of Containers Fitted"
+            plot_title = f"{param_name.replace('_', ' ').title()} vs Packed Containers"
+            ylabel = "Number of Containers Packed"
         elif plot_type == PlotType.GENERATIONS:
             plot_title = f"{param_name.replace('_', ' ').title()} vs Generations"
             ylabel = "Number of Generations"

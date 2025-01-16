@@ -1,11 +1,10 @@
 from itertools import product
 import random
 from typing import List
-from dataset import Dataset
-from Parameters import Parameters
+
 from Item import Item
-import logging
-import time
+from Parameters import Parameters
+from dataset import Dataset
 
 
 class Solver:
@@ -41,7 +40,17 @@ class Solver:
             x = random.randint(0, self.container_width - item[0])
             y = random.randint(0, self.container_height - item[1])
             z = random.randint(0, self.container_depth - item[2])
-            rotation = random.choice([0, 90])
+
+            # Randomly select one of the six possible rotations
+            rotation = random.choice([
+                (item[0], item[1], item[2]),
+                (item[1], item[0], item[2]),
+                (item[0], item[2], item[1]),
+                (item[2], item[0], item[1]),
+                (item[1], item[2], item[0]),
+                (item[2], item[1], item[0]),
+            ])
+
             chromosome.append((x, y, z, rotation))
         return chromosome
 
@@ -50,11 +59,8 @@ class Solver:
         boundary_penalty = 0
         packed_items = 0
 
-        for i, (x, y, z, rot) in enumerate(chromosome):
-            width, height, depth = self.items[i]
-
-            if rot == 90:
-                width, height = height, width
+        for i, (x, y, z, rotation) in enumerate(chromosome):
+            width, height, depth = rotation
 
             # Check boundary violation
             if (
@@ -67,10 +73,8 @@ class Solver:
 
             # Check overlap with other items
             for j in range(i):
-                x2, y2, z2, rot2 = chromosome[j]
-                width2, height2, depth2 = self.items[j]
-                if rot2 == 90:
-                    width2, height2 = height2, width2
+                x2, y2, z2, rotation2 = chromosome[j]
+                width2, height2, depth2 = rotation2
 
                 if not (
                     x + width <= x2
@@ -92,6 +96,7 @@ class Solver:
     def tournament_selection(self, population):
         tournament_size = 3  # TODO param?
         selected = random.sample(population, tournament_size)
+        # print("selected ", selected)
         selected.sort(key=lambda x: self.fitness(x), reverse=True)
         return selected[0], selected[1]
 
@@ -106,8 +111,8 @@ class Solver:
     def mutate(self, chromosome):
         if random.random() < self.mutation_rate:
             index = random.randint(0, len(chromosome) - 1)
-            x, y, z, rot = chromosome[index]
-            item_width, item_height, item_depth = self.items[index]
+            x, y, z, rotation = chromosome[index]
+            item_width, item_height, item_depth = rotation
 
             new_x = x + random.randint(
                 -self.maximum_mutation_distance, self.maximum_mutation_distance
@@ -123,9 +128,16 @@ class Solver:
             new_y = max(0, min(new_y, self.container_height - item_height))
             new_z = max(0, min(new_z, self.container_depth - item_depth))
 
-            new_rot = 90 if rot == 0 else 0
+            new_rotation = random.choice([
+                (item_width, item_height, item_depth),
+                (item_height, item_width, item_depth),
+                (item_width, item_depth, item_height),
+                (item_depth, item_width, item_height),
+                (item_height, item_depth, item_width),
+                (item_depth, item_height, item_width),
+            ])
 
-            chromosome[index] = (new_x, new_y, new_z, new_rot)
+            chromosome[index] = (new_x, new_y, new_z, new_rotation)
 
         return chromosome
 
@@ -136,7 +148,6 @@ class Solver:
         best_chromosome = None
         best_fitness = -float("inf")
         print(f"Running algorithm for population size: {self.population_size}")
-        time.sleep(1)
 
         for generation in range(self.generations):
             new_population = []
@@ -204,17 +215,10 @@ class Solver:
 
 def are_items_overlapping(item1, item2):
     x1, y1, z1 = item1.position
-    rot1 = item1.rotation
-    width1, height1, depth1 = item1.size
-
-    if rot1 == 90:
-        width1, height1 = height1, width1
+    width1, height1, depth1 = item1.rotation
 
     x2, y2, z2 = item2.position
-    rot2 = item2.rotation
-    width2, height2, depth2 = item2.size
-    if rot2 == 90:
-        width2, height2 = height2, width2
+    width2, height2, depth2 = item2.rotation
 
     return not (
         x1 + width1 <= x2

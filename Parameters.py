@@ -19,7 +19,7 @@ class Parameters:
         population_size: int = 100,
         generations: int = 1000,
         mutation_rate: float = 0.1,
-        crossover_rate: float = 0.6,
+        crossover_rate: float = 0.3,
         elite_selection_amount: int = 8,
     ):
         self.population_size = population_size if population_size > 3 else 4
