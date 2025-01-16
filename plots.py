@@ -58,6 +58,7 @@ class Plotter:
         output_path = os.path.join(self.prefix, filename)
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         
-        plt.savefig(output_path)
-        print(f"Plot saved to {output_path}")
-        plt.close()
+        # plt.savefig(output_path)
+        # print(f"Plot saved to {output_path}")
+        plt.show()
+        # plt.close()
