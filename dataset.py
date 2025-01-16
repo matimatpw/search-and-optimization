@@ -198,3 +198,14 @@ MUST_ROTATE_DATASET = create_dataset(
 GIGA_DATASET = create_dataset(
     container_dimensions=(10, 10, 1), item_dimensions=fill_evrthing_items
 )
+
+
+from input import inputdata
+
+input_con = inputdata['V'][0]
+input_items = inputdata['v']
+
+input_dataset = create_dataset(
+    container_dimensions=input_con, item_dimensions=input_items
+)
+

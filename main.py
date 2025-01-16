@@ -71,13 +71,12 @@ import numpy as np
 #     (6, 6, 4)
 # ]
 
-dataset = C_20_20_10__B_15_ALL_FITS
-giga_dataset = GIGA_DATASET
+from dataset import input_dataset
+dataset = input_dataset
+# giga_dataset = GIGA_DATASET
 params = Parameters()
 solver = Solver(dataset=dataset, parameters=params)
 
-
-visualizer = Visualizer(dataset.container, info=f"20x20x10_{dataset.len}Boxes")
 
 visualizer = Visualizer(dataset.container, info=f"20x20x10_{dataset.len}Boxes")
 
@@ -119,5 +118,5 @@ def plots():
     )
 
 
-plots()
-# main()
+# plots()
+main()
