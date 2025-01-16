@@ -1,13 +1,14 @@
 import random
 from typing import List
 import plotly.graph_objects as go
-from dataset import items_10_10_10_dataset, cube_dataset, Dataset, C_20_20_20__B_15_ALL_FITS, test_datasets
+from dataset import items_10_10_10_dataset, cube_dataset, Dataset, C_20_20_20__B_15_ALL_FITS, test_datasets, C_20_20_10__B_15_ALL_FITS
 from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
 from Solver import Solver
-from plots import Plotter
+from plots import Plotter, PlotType
 import numpy as np
+
 # Test examples
 
 # items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
@@ -62,17 +63,17 @@ import numpy as np
 #     (6, 6, 4)
 # ]
 
-dataset = test_datasets
+dataset = C_20_20_10__B_15_ALL_FITS
 params = Parameters()
 solver = Solver(dataset=dataset, parameters=params)
 
 
 
-visualizer = Visualizer(dataset.container, info=f"20x20x20_{dataset.len}Boxes")
+visualizer = Visualizer(dataset.container, info=f"20x20x10_{dataset.len}Boxes")
 
 def main():
         
-    best_chromosome, best_fitness = solver.run_algorithm()
+    best_chromosome, best_fitness, generations = solver.run_algorithm()
 
     print("\nBest Packing Solution:")
     print(f"Best Fitness = {best_fitness}")
@@ -90,13 +91,13 @@ def main():
 
 
 def plots():
-    plotter = Plotter(dataset=test_datasets)
+    plotter = Plotter(dataset=C_20_20_10__B_15_ALL_FITS)
 
     population_size_range = np.linspace(4, 100, 10, dtype=int)
 
-    plotter.plot_population_vs_fitted_containers(population_size_range)
+    plotter.plot_parameter_vs_metric(population_size_range, param_name="population_size", plot_type=PlotType.FIT_CONTAINERS)
 
 
 
 plots()
-
+# main()

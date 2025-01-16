@@ -145,7 +145,7 @@ class Solver:
 
             population = new_population
 
-        return best_chromosome, best_fitness
+        return best_chromosome, best_fitness, generation
 
     @classmethod
     def filter_overlapping_items(cls, items: List[Item]):

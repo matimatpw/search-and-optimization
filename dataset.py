@@ -113,6 +113,11 @@ C_20_20_20__B_15_ALL_FITS = create_dataset(
     item_dimensions=boxes_15_diff
 )
 
+C_20_20_10__B_15_ALL_FITS = create_dataset(
+    container_dimensions=(20, 20, 10),
+    item_dimensions=boxes_15_diff
+)
+
 test_datasets = create_dataset(
     container_dimensions=(20, 20, 20),
     item_dimensions=boxes_8_cubes
