@@ -11,6 +11,8 @@ Wykresy:
 6. refactor tuple from generating to Chromosome class
 
 
+
+
 ## PYTANIA
 
 1. czy to dockeryzowac jakos?

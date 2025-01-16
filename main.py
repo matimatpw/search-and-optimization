@@ -9,7 +9,6 @@ from Solver import Solver
 
 
 
-
 dataset = GIGA_DATASET
 params = Parameters()
 solver = Solver(dataset=dataset, parameters=params)
@@ -22,6 +21,7 @@ best_chromosome, best_fitness = solver.run_algorithm()
 
 print("\nBest Packing Solution:")
 print(f"Best Fitness = {best_fitness}")
+solver.fitness(best_chromosome)
 all_items = []
 for i, (x, y, z, rot) in enumerate(best_chromosome):
     new_item = Item(i+1, (x, y, z), rot, dataset.items[i])
