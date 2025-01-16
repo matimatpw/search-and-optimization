@@ -12,6 +12,9 @@ class Dataset:
     @property
     def len(self):
         return len(self.items)
+    
+    def __str__(self):
+        return f"{self.container} \n Items: {self.items.__len__()}"
 
 
 def create_dataset(
@@ -179,7 +182,7 @@ boxes_rotate_diff = [
     (10, 1, 1),
 ]
 
-FILL_EVERYTING_DATASET = [
+fill_evrthing_items = [
     (10, 1, 1),
     (10, 1, 1),
     (10, 1, 1),
@@ -215,5 +218,5 @@ MUST_ROTATE_DATASET = create_dataset(
 
 
 GIGA_DATASET = create_dataset(
-    container_dimensions=(10, 10, 1), item_dimensions=FILL_EVERYTING_DATASET
+    container_dimensions=(10, 10, 1), item_dimensions=fill_evrthing_items
 )

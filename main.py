@@ -1,3 +1,4 @@
+import numpy as np
 from dataset import (
     FILLED_DATASET,
     MUST_ROTATE_DATASET,
@@ -13,6 +14,7 @@ from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
 from Solver import Solver
+from plots import PlotType
 
 
 
@@ -48,5 +50,22 @@ def main():
 
     visualizer.visualize_packing_3d(filtered_items)
 
-
 main()
+
+# def plots():
+#     plotter = Plotter(dataset=C_20_20_10__B_15_ALL_FITS)
+
+#     population_size_range = np.linspace(4, 100, 10, dtype=int)
+#     generations_range = np.linspace(200, 2000, 200, dtype=int)
+#     mutation_rate_range = np.linspace(0.01, 0.1, 10)
+#     crossover_rate_range = np.linspace(0.1, 1.0, 10)
+#     elite_selection_amount_range = np.linspace(1, 10, 10, dtype=int)
+#     maximum_mutation_distance_range = np.linspace(1, 50, 10, dtype=int)
+
+#     plotter.plot_parameter_vs_metric(
+#         population_size_range,
+#         param_name="population_size",
+#         plot_type=PlotType.FIT_CONTAINERS,
+#     )
+
+

@@ -6,6 +6,7 @@ from dataset import Dataset
 import os
 import numpy as np
 import enum
+from typing import Union, List
 
 
 class PlotType(enum.Enum):
@@ -14,8 +15,8 @@ class PlotType(enum.Enum):
 
 
 class Plotter:
-    def __init__(self, dataset: Dataset, prefix="plots/"):
-        self.dataset = dataset
+    def __init__(self, dataset: Union[Dataset, List[Dataset]], prefix="plots/"):
+        self.datasets = dataset if isinstance(dataset, list) else [dataset]
         self.prefix = prefix
 
     def plot_parameter_vs_metric(
@@ -38,9 +39,15 @@ class Plotter:
         y_values = []
 
         for param_value in param_range:
-            print(f"Running algorithm with {param_name} = {param_value}...")
-            params = Parameters(**{param_name: param_value})
-            solver = Solver(dataset=self.dataset, parameters=params)
+            print(f"Running plotter with {param_name} = {param_value}...")
+
+            y_values_for_param = []
+
+            for ds in self.datasets:
+                print(f"Running algorithm for dataset {ds} ...")
+                params = Parameters(**{param_name: param_value})
+                print(ds)
+                solver = Solver(dataset=ds, parameters=params)
 
             avg_containers_packed = 0
             avg_generations = 0
@@ -57,10 +64,12 @@ class Plotter:
                 avg_containers_packed += len(Solver.filter_overlapping_items(all_items))
 
 
-            avg_containers_packed = avg_containers_packed / REPETITIONS_PER_PARAMETER_VALUE
-            avg_generations = avg_generations / REPETITIONS_PER_PARAMETER_VALUE
+                avg_containers_packed = avg_containers_packed / REPETITIONS_PER_PARAMETER_VALUE
+                avg_generations = avg_generations / REPETITIONS_PER_PARAMETER_VALUE
 
 
+            avg_y_value = np.mean(y_values_for_param)
+            y_values.append(avg_y_value)
             x_values.append(param_value)
             if plot_type == PlotType.FIT_CONTAINERS:
                 y_values.append(avg_containers_packed)
@@ -72,7 +81,7 @@ class Plotter:
             ylabel = "Number of Containers Packed"
         elif plot_type == PlotType.GENERATIONS:
             plot_title = f"{param_name.replace('_', ' ').title()} vs Generations"
-            ylabel = "Number of Generations"
+            ylabel = "Average Number of Generations"
 
         plt.plot(x_values, y_values, marker="o", linestyle="-", color="b")
         plt.title(plot_title)
