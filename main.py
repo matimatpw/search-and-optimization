@@ -105,5 +105,5 @@ def plots():
 
 
 
-plots()
-# main()
+# plots()
+main()
