@@ -13,8 +13,9 @@ class Container:
     boxes (list): List of boxes in the container
     """
 
-    def __init__(self, width, height, depth, boxed: List[Union[Box, List]] = []):
+    def __init__(self, width, height, depth, boxed: List[Union[Box, List]] = [], name=None):
         self.width = width
         self.height = height
         self.depth = depth
         self.boxes = []
+        self.name = name if name else ""

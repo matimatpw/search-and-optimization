@@ -1,6 +1,7 @@
 from Box import Box
 from Container import Container
 from typing import List
+from datetime import datetime as dt
 
 
 class Dataset:
@@ -14,7 +15,7 @@ class Dataset:
 
 
 def create_dataset(
-    container_dimensions: tuple, item_dimensions: List[tuple], count: int = 1
+    container_dimensions: tuple, item_dimensions: List[tuple], count: int = 1, name=None
 ) -> Dataset:
     """
     Utility function to create a dataset with the provided container and box dimensions.
@@ -23,9 +24,9 @@ def create_dataset(
     :param count: The number of times to repeat each box (default is 1).
     :return: Dataset object containing the container and the boxes.
     """
-    container = Container(*container_dimensions)
+    blablabla = Container(*container_dimensions, name=dt.now().strftime("%Y-%m-%d_%H:%M:%S"))
     items = [Box(*dim) for dim in item_dimensions for _ in range(count)]
-    return Dataset(container=container, items=items)
+    return Dataset(container=blablabla, items=items)
 
 
 small_items_dimensions = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3)]

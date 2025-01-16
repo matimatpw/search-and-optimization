@@ -77,7 +77,6 @@ params = Parameters()
 solver = Solver(dataset=dataset, parameters=params)
 
 
-visualizer = Visualizer(dataset.container, info=f"20x20x10_{dataset.len}Boxes")
 
 visualizer = Visualizer(dataset.container, info=f"20x20x10_{dataset.len}Boxes")
 
@@ -103,7 +102,7 @@ def main():
 
 
 def plots():
-    plotter = Plotter(dataset=C_20_20_10__B_15_ALL_FITS)
+    plotter = Plotter(dataset=dataset)
 
     population_size_range = np.linspace(4, 100, 10, dtype=int)
     generations_range = np.linspace(200, 2000, 200, dtype=int)

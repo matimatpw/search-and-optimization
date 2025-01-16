@@ -4,6 +4,7 @@ from typing import List
 from Container import Container
 from Item import Item
 import os
+from datetime import datetime as dt
 
 
 class Visualizer:
@@ -14,6 +15,8 @@ class Visualizer:
         self.container_depth = container.depth
         self.path_prefix = "visualizations/"
         self.info = info
+        self.name = "_"+container.name
+        # print(container.name)
 
     def visualize_packing_3d(self, items: List[Item], *, filename: str = "visualize"):
         fig = go.Figure()
@@ -177,7 +180,7 @@ class Visualizer:
             scene_camera=dict(eye=dict(x=1.5, y=1.5, z=1.5)),
         )
 
-        output_path = self.path_prefix + filename + self.info + ".html"
+        output_path = self.path_prefix + filename + self.info + self.name + ".html"
 
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
