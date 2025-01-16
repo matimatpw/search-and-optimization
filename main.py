@@ -1,67 +1,16 @@
 import random
 from typing import List
 import plotly.graph_objects as go
-from dataset import MUST_ROTATE_DATASET, items_10_10_10_dataset, cube_dataset, Dataset, C_20_20_20__B_15_ALL_FITS, test_datasets, test_dataset2
+from dataset import GIGA_DATASET, MUST_ROTATE_DATASET, items_10_10_10_dataset, cube_dataset, Dataset, C_20_20_20__B_15_ALL_FITS, test_datasets, test_dataset2
 from Parameters import Parameters
 from Item import Item
 from Visualizer import Visualizer
 from Solver import Solver
 
-# Test examples
 
-# items = [(3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
-#          (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2),
-#          (3, 4, 2), (2, 2, 3), (2, 2, 2), (1, 2, 3), (3, 4, 2),
-#          (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2), (3, 4, 3), (3, 4, 2)
-#          ]  # (width, height, depth)
-# items = [
-#     (10, 10, 10),
-#     (10, 10, 5),
-#     (10, 10, 5),
-#     (10, 5, 5),
-#     (10, 5, 5),
-#     (10, 5, 5),
-#     (10, 5, 5),
-#     (5, 5, 5),
-#     (5, 5, 5),
-#     (5, 5, 5),
-#     (5, 5, 5),
-#     (5, 5, 5),
-#     (5, 5, 5),
-#     (5, 5, 5),
-#     (5, 5, 5)
-# ]
 
-# items = [
-#     (10, 10, 10),
-#     (10, 10, 10),
-#     (10, 10, 10),
-#     (10, 10, 10),
-#     (10, 10, 10),
-#     (10, 10, 10),
-#     (10, 10, 10),
-#     (10, 10, 10),
-# ]
 
-# items = [
-#     (12, 6, 4),
-#     (10, 7, 5),
-#     (8, 8, 4),
-#     (10, 5, 3),
-#     (6, 6, 6),
-#     (6, 6, 6),
-#     (8, 5, 4),
-#     (8, 4, 5),
-#     (5, 5, 5),
-#     (7, 5, 3),
-#     (6, 6, 3),
-#     (7, 4, 3),
-#     (5, 5, 5),
-#     (5, 5, 5),
-#     (6, 6, 4)
-# ]
-
-dataset = test_datasets
+dataset = GIGA_DATASET
 params = Parameters()
 solver = Solver(dataset=dataset, parameters=params)
 
@@ -79,11 +28,9 @@ for i, (x, y, z, rot) in enumerate(best_chromosome):
     all_items.append(new_item)
     print(new_item)
 
-# filtered_items = filter_overlapping_items(all_items)
 
-# print("Items packed: " , len(filtered_items))
-
-
+filtered_items = Solver.filter_overlapping_items(all_items)
+print("Items packed: " , len(filtered_items))
 
 visualizer.visualize_packing_3d(all_items)
 

@@ -146,10 +146,30 @@ class Solver:
 
         return best_chromosome, best_fitness
 
-    @classmethod
-    def filter_overlapping_items(cls, items: List[Item]):
+    @staticmethod
+    def filter_overlapping_items(items: List[Item]):
         filtered_list = []
-        for item in items:
-            if all(not item.overlaps_with(filtered_item) for filtered_item in filtered_list):
+        for item in reversed(items):
+            x, y, z = item.position
+            width, height, depth = item.size
+            should_add = True
+            for item2 in items:
+                if item.id == item2.id:
+                    continue
+                x2, y2, z2 = item2.position
+                rot2 = item2.rotation
+                width2, height2, depth2 = item2.size
+                if rot2 == 90:
+                    width2, height2 = height2, width2
+
+                if not (x + width <= x2 or x >= x2 + width2 or
+                        y + height <= y2 or y >= y2 + height2 or
+                        z + depth <= z2 or z >= z2 + depth2):
+                    del items[item.id - 1]
+                    should_add = False
+                    break
+
+            if should_add:
                 filtered_list.append(item)
+
         return filtered_list
