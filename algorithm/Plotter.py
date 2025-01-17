@@ -4,6 +4,8 @@ import pandas as pd
 import plotly.graph_objects as go
 from itertools import combinations
 
+from Resolver import PlacementProcedure
+
 
 class Plotter:
     def __init__(self, V=(100, 100, 100), alpha=0.7):
@@ -112,11 +114,10 @@ class Plotter:
         self.fig.show()
 
 
-def visualize_packing(decoder, container_dimensions):
-    for i in range(decoder.num_opend_bins):
-        container = Plotter(V=container_dimensions)
-        for position, dims in decoder.Bins[i].load_items:
-            container.add_box(position, dims)
-        print(f"Container {i+1}: ", len(decoder.Bins[i].load_items))
-        container.findOverlapping()
-        container.show()
+def visualize_packing(decoder: PlacementProcedure, container_dimensions):
+    container = Plotter(V=container_dimensions)
+    for position, dims in decoder.container.load_items:
+        container.add_box(position, dims)
+    print("Container 1: ", len(decoder.container.load_items))
+    container.findOverlapping()
+    container.show()

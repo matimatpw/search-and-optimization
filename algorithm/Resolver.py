@@ -1,208 +1,137 @@
 import math
-import copy
 import random
 import numpy as np
 
 MAXIMUM_HANDLED_VOLUME_DIMENSION = 10000000
-UNPACKABLE = 100000
 
-def generateInstances(N = 20, m = 10, V = (100,100,100)):
-    def get_random_value(lower, upper):
-        value = random.uniform(lower, upper)
-        return int(value) if value >= 1 else 1
+def generate_random_boxes(num_boxes=20, container_dimensions=(100, 100, 100)):
+    container_length, container_width, container_height = container_dimensions
+    box_lengths = []
+    box_widths = []
+    box_heights = []
 
-    L, W, H = V
-    p = []
-    q = []
-    r = []
-    for _ in range(N):
-        p.append(get_random_value(1/6*L, 1/4*L))
-        q.append(get_random_value(1/6*W, 1/4*W))
-        r.append(get_random_value(1/6*H, 1/4*H))
+    for _ in range(num_boxes):
+        box_lengths.append(int(random.uniform(1/6 * container_length, 1/4 * container_length)))
+        box_widths.append(int(random.uniform(1/6 * container_width, 1/4 * container_width)))
+        box_heights.append(int(random.uniform(1/6 * container_height, 1/4 * container_height)))
 
-    L = [L]*m
-    W = [W]*m
-    H = [H]*m
-    return range(N), range(m), p, q, r, L, W, H
+    return list(zip(box_lengths, box_widths, box_heights))
 
-def generateInputs(N, m, V):
-    N, M, p, q, r, L, W, H = generateInstances(N, m, V)
-    inputs = {'v':list(zip(p, q, r)), 'V':list(zip(L, W, H))}
-    return inputs
-
-
-class Bin():
-    def __init__(self, V, verbose=False):
-        self.dimensions = V
-        self.EMSs = [[np.array((0,0,0)), np.array(V)]]
+class Container:
+    def __init__(self, dimensions):
+        self.dimensions = dimensions
+        self.EMSs = [[np.array((0, 0, 0)), np.array(dimensions)]]
         self.load_items = []
 
-    def __getitem__(self, index):
-        return self.EMSs[index]
-
-    def __len__(self):
-        return len(self.EMSs)
-
-    def update(self, box, selected_EMS, min_vol = 1, min_dim = 1, verbose=False):
-
-        boxToPlace = np.array(box)
+    def update(self, box, selected_EMS, min_vol=1, min_dim=1):
+        box_to_place = np.array(box)
         selected_min = np.array(selected_EMS[0])
-        ems = [selected_min, selected_min + boxToPlace]
+        ems = [selected_min, selected_min + box_to_place]
         self.load_items.append(ems)
 
         for EMS in self.EMSs.copy():
             if self.overlapped(ems, EMS):
-
-                self.eliminate(EMS)
+                self.remove_ems(EMS)
 
                 x1, y1, z1 = EMS[0]
                 x2, y2, z2 = EMS[1]
-                x3, y3, z3 = ems[0]
                 x4, y4, z4 = ems[1]
+
                 new_EMSs = [
                     [np.array((x4, y1, z1)), np.array((x2, y2, z2))],
                     [np.array((x1, y4, z1)), np.array((x2, y2, z2))],
                     [np.array((x1, y1, z4)), np.array((x2, y2, z2))]
                 ]
 
-
                 for new_EMS in new_EMSs:
                     new_box = new_EMS[1] - new_EMS[0]
-                    isValid = True
+                    is_valid = True
 
                     for other_EMS in self.EMSs:
                         if self.inscribed(new_EMS, other_EMS):
-                            isValid = False
+                            is_valid = False
 
                     if np.min(new_box) < min_dim:
-                        isValid = False
+                        is_valid = False
 
                     if np.product(new_box) < min_vol:
-                        isValid = False
+                        is_valid = False
 
-                    if isValid:
+                    if is_valid:
                         self.EMSs.append(new_EMS)
 
-        if verbose:
-            print('\nEnd:')
-            print('EMSs:', list(map( lambda x : list(map(tuple,x)), self.EMSs)))
-
     def overlapped(self, ems, EMS):
-        if np.all(ems[1] > EMS[0]) and np.all(ems[0] < EMS[1]):
-            return True
-        return False
+        return np.all(ems[1] > EMS[0]) and np.all(ems[0] < EMS[1])
 
     def inscribed(self, ems, EMS):
-        if np.all(EMS[0] <= ems[0]) and np.all(ems[1] <= EMS[1]):
-            return True
-        return False
+        return np.all(EMS[0] <= ems[0]) and np.all(ems[1] <= EMS[1])
 
-    def eliminate(self, ems):
+    def remove_ems(self, ems):
         ems = list(map(tuple, ems))
         for index, EMS in enumerate(self.EMSs):
             if ems == list(map(tuple, EMS)):
                 self.EMSs.pop(index)
                 return
 
-    def get_EMSs(self):
-        return list(map( lambda x : list(map(tuple,x)), self.EMSs))
-
     def load(self):
-        return np.sum([ np.product(item[1] - item[0]) for item in self.load_items]) / np.product(self.dimensions)
+        return np.sum([np.product(item[1] - item[0]) for item in self.load_items]) / np.product(self.dimensions)
 
-class PlacementProcedure():
-    def __init__(self, inputs, solution, verbose=False):
-        self.Bins = [Bin(V) for V in inputs['V']]
-        self.boxes = inputs['v']
+class PlacementProcedure:
+    def __init__(self, container, boxes, solution, verbose=False):
+        self.container = Container(container)
+        self.boxes = boxes
         self.BPS = np.argsort(solution[:len(self.boxes)])
         self.VBO = solution[len(self.boxes):]
-        self.num_opend_bins = 1
-
+        self.infinity_container = []
         self.verbose = verbose
-        self.unpackable = False
         self.placement()
-
 
     def placement(self):
         items_sorted = [self.boxes[i] for i in self.BPS]
 
         for i, box in enumerate(items_sorted):
-            if self.verbose:
-                print('Select Box:', box)
+            selected_EMS = self.DFTRC(box)
 
-            selected_bin = None
-            selected_EMS = None
-            for k in range(self.num_opend_bins):
-                EMS = self.DFTRC_2(box, k)
+            if selected_EMS is None:
+                self.infinity_container.append(box)
+            else:
+                box_orientation = self.select_box_orientation(self.VBO[i], box, selected_EMS)
+                min_vol, min_dim = self.elimination_rule(items_sorted[i + 1:])
+                self.container.update(self.orient(box, box_orientation), selected_EMS, min_vol, min_dim)
 
-                if EMS is not None:
-                    selected_bin = k
-                    selected_EMS = EMS
-                    break
+    def DFTRC(self, box):
+        max_dist = -1
+        selected_EMS = None
 
-            if selected_bin is None:
-                self.num_opend_bins += 1
-                selected_bin = self.num_opend_bins - 1
-                if self.num_opend_bins > len(self.Bins):
-                    self.unpackable = True
-
-                    if self.verbose:
-                        print('No more bin to open.')
-                    return
-
-                selected_EMS = self.Bins[selected_bin].EMSs[0]
-                if self.verbose:
-                    print('No available bin... open new bin', selected_bin)
-
-            if self.verbose:
-                print('Select EMS:', list(map(tuple, selected_EMS)))
-
-            box_orientation = self.selecte_box_orientaion(self.VBO[i], box, selected_EMS)
-            min_vol, min_dim = self.elimination_rule(items_sorted[i+1:])
-            self.Bins[selected_bin].update(self.orient(box, box_orientation), selected_EMS, min_vol, min_dim)
-
-
-    def DFTRC_2(self, box, k):
-        maxDist = -1
-        selectedEMS = None
-
-        for EMS in self.Bins[k].EMSs:
-            D, W, H = self.Bins[k].dimensions
-            for direction in [1,2,3,4,5,6]:
+        for EMS in self.container.EMSs:
+            D, W, H = self.container.dimensions
+            for direction in [1, 2, 3, 4, 5, 6]:
                 d, w, h = self.orient(box, direction)
                 if self.fitin((d, w, h), EMS):
                     x, y, z = EMS[0]
-                    distance = pow(D-x-d, 2) + pow(W-y-w, 2) + pow(H-z-h, 2)
+                    distance = pow(D - x - d, 2) + pow(W - y - w, 2) + pow(H - z - h, 2)
 
-                    if distance > maxDist:
-                        maxDist = distance
-                        selectedEMS = EMS
-        return selectedEMS
+                    if distance > max_dist:
+                        max_dist = distance
+                        selected_EMS = EMS
+
+        return selected_EMS
 
     def orient(self, box, box_orientation=1):
         d, w, h = box
-        if box_orientation == 1:
-            return (d, w, h)
-        elif box_orientation == 2:
-            return (d, h, w)
-        elif box_orientation == 3:
-            return (w, d, h)
-        elif box_orientation == 4:
-            return (w, h, d)
-        elif box_orientation == 5:
-            return (h, d, w)
-        elif box_orientation == 6:
-            return (h, w, d)
+        orientations = {
+            1: (d, w, h), 2: (d, h, w), 3: (w, d, h),
+            4: (w, h, d), 5: (h, d, w), 6: (h, w, d)
+        }
+        return orientations[box_orientation]
 
-    def selecte_box_orientaion(self, VBO, box, EMS):
-        box_orientations = []
-        for direction in [1,2,3,4,5,6]:
-            if self.fitin(self.orient(box, direction), EMS):
-                box_orientations.append(direction)
-
-        selectedBO = box_orientations[math.ceil(VBO*len(box_orientations))-1]
-
-        return selectedBO
+    def select_box_orientation(self, VBO, box, EMS):
+        box_orientations = [
+            direction for direction in [1, 2, 3, 4, 5, 6]
+            if self.fitin(self.orient(box, direction), EMS)
+        ]
+        index = math.ceil(VBO * len(box_orientations)) - 1
+        return box_orientations[index]
 
     def fitin(self, box, EMS):
         for d in range(3):
@@ -211,96 +140,100 @@ class PlacementProcedure():
         return True
 
     def elimination_rule(self, remaining_boxes):
-        if len(remaining_boxes) == 0:
+        if not remaining_boxes:
             return 0, 0
 
-        min_vol = MAXIMUM_HANDLED_VOLUME_DIMENSION
-        min_dim = MAXIMUM_HANDLED_VOLUME_DIMENSION
-        for box in remaining_boxes:
-            dim = np.min(box)
-            if dim < min_dim:
-                min_dim = dim
-
-            vol = np.product(box)
-            if vol < min_vol:
-                min_vol = vol
+        min_vol = min(np.product(box) for box in remaining_boxes)
+        min_dim = min(np.min(box) for box in remaining_boxes)
         return min_vol, min_dim
 
-
     def evaluate(self):
-        if self.unpackable:
-            return UNPACKABLE
+        least_load = self.container.load()
+        num_infinity_boxes = len(self.infinity_container)
+        total_boxes = len(self.boxes)
+        infinity_penalty = num_infinity_boxes / total_boxes if total_boxes > 0 else 0
+        return least_load + infinity_penalty
 
-        leastLoad = 1
-        for k in range(self.num_opend_bins):
-            load = self.Bins[k].load()
-            if load < leastLoad:
-                leastLoad = load
-        return self.num_opend_bins + leastLoad%1
-
-
-class Resolver():
-    def __init__(self, inputs, num_generations = 200, num_individuals=120, num_elites = 12, num_mutants = 18, eliteCrossProb = 0.7):
-        self.inputs = copy.deepcopy(inputs)
-
+class Resolver:
+    def __init__(self, container, boxes, num_generations=200, num_individuals=120, num_elites=12, num_mutants=18, eliteCrossProb=0.7, eliteMutProb=0.8):
+        self.container = container
+        self.boxes = boxes
         self.num_generations = num_generations
         self.num_individuals = num_individuals
-        self.num_gene = 2*len(inputs['v'])
+        self.num_gene = 2 * len(boxes)
         self.num_elites = num_elites
         self.num_mutants = num_mutants
         self.eliteCrossProb = eliteCrossProb
+        self.eliteMutProb = eliteMutProb
 
-        self.used_bins = -1
         self.solution = None
         self.best_fitness = -1
 
     def cal_fitness(self, population):
         fitness_list = []
-
         for solution in population:
-            decoder = PlacementProcedure(self.inputs, solution)
+            decoder = PlacementProcedure(self.container, self.boxes, solution)
             fitness_list.append(decoder.evaluate())
         return fitness_list
 
-    def partition(self, population, fitness_list):
-        sorted_indexs = np.argsort(fitness_list)
-        elites = population[sorted_indexs[:self.num_elites]]
-        not_elites = population[sorted_indexs[self.num_elites:]]
+    def elite_non_elite_split(self, population, fitness_list):
+        sorted_indices = np.argsort(fitness_list)
+        elites = population[sorted_indices[:self.num_elites]]
+        not_elites = population[sorted_indices[self.num_elites:]]
         return elites, not_elites
 
     def crossover(self, elite, non_elite):
-        return [elite[gene] if np.random.uniform(low=0.0, high=1.0) < self.eliteCrossProb else non_elite[gene] for gene in range(self.num_gene)]
+        return [
+            elite[gene] if np.random.uniform(0, 1) < self.eliteCrossProb else non_elite[gene]
+            for gene in range(self.num_gene)
+        ]
 
     def mating(self, elites, non_elites):
         num_offspring = self.num_individuals - self.num_elites - self.num_mutants
-        return [self.crossover(random.choice(elites), random.choice(non_elites)) for i in range(num_offspring)]
+        return [
+            self.crossover(random.choice(elites), random.choice(non_elites))
+            for _ in range(num_offspring)
+        ]
 
-    def mutants(self):
-        return np.random.uniform(low=0.0, high=1.0, size=(self.num_mutants, self.num_gene))
+    def mutants(self, elites, non_elites):
+        total_units = np.concatenate((elites, non_elites), axis=0)
+        selection_probs = np.concatenate(
+            (
+                np.full(len(elites), self.eliteMutProb / len(elites)),
+                np.full(len(non_elites), (1 - self.eliteMutProb) / len(non_elites))
+            )
+        )
+        selection_probs /= selection_probs.sum()
+        mutant_indices = np.random.choice(total_units.shape[0], size=self.num_mutants, p=selection_probs, replace=True)
+        selected_individuals = total_units[mutant_indices]
 
-    def fit(self, patient = 10, verbose = False):
-        population = np.random.uniform(low=0.0, high=1.0, size=(self.num_individuals, self.num_gene))
+        mutation_scale = 0.1 * (np.max(total_units) - np.min(total_units))
+        gaussian_noise = np.random.normal(0, mutation_scale, size=selected_individuals.shape)
+        mutated_individuals = selected_individuals + gaussian_noise
+        mutated_individuals = np.clip(mutated_individuals, 0, 1)
+
+        return mutated_individuals
+
+    def fit(self, patience=10, verbose=False):
+        population = np.random.uniform(0, 1, size=(self.num_individuals, self.num_gene))
         fitness_list = self.cal_fitness(population)
 
         if verbose:
-            print('\nInitial Population:')
-            print('  ->  shape:', population.shape)
-            print('  ->  Best Fitness:', max(fitness_list))
+            print("Starting population best: ", min(fitness_list))
 
         best_fitness = np.min(fitness_list)
         best_solution = population[np.argmin(fitness_list)]
-
         best_iter = 0
-        for gen_num in range(self.num_generations):
 
-            if gen_num - best_iter > patient:
+        for gen_num in range(self.num_generations):
+            if gen_num - best_iter > patience:
                 if verbose:
-                    print('Early stop at iter', gen_num, '(timeout)')
+                    print(f"Early stopping at generation {gen_num}")
                 break
 
-            elites, non_elites = self.partition(population, fitness_list)
+            elites, non_elites = self.elite_non_elite_split(population, fitness_list)
             offsprings = self.mating(elites, non_elites)
-            mutants = self.mutants()
+            mutants = self.mutants(elites, non_elites)
 
             population = np.concatenate((elites, mutants, offsprings), axis=0)
             fitness_list = self.cal_fitness(population)
@@ -312,9 +245,7 @@ class Resolver():
                     best_solution = population[index]
 
             if verbose:
-                print("Generation :", gen_num, ' \t(Best Fitness:', best_fitness,')')
+                print(f"Generation {gen_num} - Best Fitness: {best_fitness}")
 
-        self.used_bins = math.floor(best_fitness)
         self.best_fitness = best_fitness
         self.solution = best_solution
-
