@@ -4,11 +4,14 @@ import numpy as np
 
 MAXIMUM_HANDLED_VOLUME_DIMENSION = 10000000
 
-def generate_random_boxes(num_boxes=20, container_dimensions=(100, 100, 100)):
+def generate_random_boxes(num_boxes=20, container_dimensions=(100, 100, 100), seed=None):
     container_length, container_width, container_height = container_dimensions
     box_lengths = []
     box_widths = []
     box_heights = []
+
+    if seed is not None:
+        random.seed(seed)
 
     for _ in range(num_boxes):
         box_lengths.append(int(random.uniform(1/6 * container_length, 1/4 * container_length)))
