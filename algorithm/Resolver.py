@@ -54,7 +54,7 @@ class Container:
                     if np.min(new_box) < min_dim:
                         is_valid = False
 
-                    if np.product(new_box) < min_vol:
+                    if np.prod(new_box) < min_vol:
                         is_valid = False
 
                     if is_valid:
@@ -74,7 +74,7 @@ class Container:
                 return
 
     def load(self):
-        return np.sum([np.product(item[1] - item[0]) for item in self.load_items]) / np.product(self.dimensions)
+        return np.sum([np.prod(item[1] - item[0]) for item in self.load_items]) / np.prod(self.dimensions)
 
 class PlacementProcedure:
     def __init__(self, container, boxes, solution, verbose=False):
@@ -143,7 +143,7 @@ class PlacementProcedure:
         if not remaining_boxes:
             return 0, 0
 
-        min_vol = min(np.product(box) for box in remaining_boxes)
+        min_vol = min(np.prod(box) for box in remaining_boxes)
         min_dim = min(np.min(box) for box in remaining_boxes)
         return min_vol, min_dim
 

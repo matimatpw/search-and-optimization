@@ -114,7 +114,8 @@ class Plotter:
         self.fig.show()
 
 
-def visualize_packing(decoder: PlacementProcedure, container_dimensions):
+def visualize_packing(decoder: PlacementProcedure, container_dimensions, identifier=""):
+    print(f"Visualizing packing for {identifier}")
     container = Plotter(V=container_dimensions)
     for position, dims in decoder.container.load_items:
         container.add_box(position, dims)
