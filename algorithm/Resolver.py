@@ -217,7 +217,7 @@ class Resolver:
 
         return mutated_individuals
 
-    def fit(self, patience=10, verbose=False):
+    def fit(self, patience=10, verbose=False, epsilon=1e-3):
         population = np.random.uniform(0, 1, size=(self.num_individuals, self.num_gene))
         fitness_list = self.cal_fitness(population)
 
@@ -243,7 +243,9 @@ class Resolver:
 
             for index, fitness in enumerate(fitness_list):
                 if fitness < best_fitness:
-                    best_iter = gen_num
+                    if fitness < best_fitness - epsilon:
+                        best_iter = gen_num
+                    
                     best_fitness = fitness
                     best_solution = population[index]
 
