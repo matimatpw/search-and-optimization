@@ -113,6 +113,11 @@ class Plotter:
         )
         self.fig.show()
 
+    def save_to_html(self, filename="packing_visualization.html"):
+        """Saves the 3D visualization to an HTML file."""
+        self.fig.write_html(filename)
+        print(f"Visualization saved to {filename}")
+
 
 def visualize_packing(decoder: PlacementProcedure, container_dimensions, identifier=""):
     print(f"Visualizing packing for {identifier}")
@@ -122,3 +127,14 @@ def visualize_packing(decoder: PlacementProcedure, container_dimensions, identif
     print("Container 1: ", len(decoder.container.load_items))
     container.findOverlapping()
     container.show()
+
+
+
+def visualize_packing_save(decoder: PlacementProcedure, container_dimensions, identifier=""):
+    print(f"Visualizing packing for {identifier}")
+    container = Plotter(V=container_dimensions)
+    for position, dims in decoder.container.load_items:
+        container.add_box(position, dims)
+    print("Container 1: ", len(decoder.container.load_items))
+    container.findOverlapping()
+    container.save_to_html(f"packing_visualization_{identifier}.html")

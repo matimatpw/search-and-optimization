@@ -154,7 +154,7 @@ class PlacementProcedure:
         least_load = self.container.load()
         num_infinity_boxes = len(self.infinity_container)
         total_boxes = len(self.boxes)
-        infinity_penalty = num_infinity_boxes / total_boxes if total_boxes > 0 else 0
+        infinity_penalty = (num_infinity_boxes / total_boxes) * 5 if total_boxes > 0 else 0
         return least_load + infinity_penalty
 
 class Resolver:
