@@ -3,6 +3,7 @@ import random
 import numpy as np
 
 MAXIMUM_HANDLED_VOLUME_DIMENSION = 10000000
+BOXES_OUT_OF_CONTAINER_PENALTY_MULTIPLIER = 5
 
 def generate_random_boxes(num_boxes=20, container_dimensions=(100, 100, 100), seed=None):
     container_length, container_width, container_height = container_dimensions
@@ -51,7 +52,7 @@ class Container:
                     is_valid = True
 
                     for other_EMS in self.EMSs:
-                        if self.inscribed(new_EMS, other_EMS):
+                        if self.contained(new_EMS, other_EMS):
                             is_valid = False
 
                     if np.min(new_box) < min_dim:
@@ -66,7 +67,7 @@ class Container:
     def overlapped(self, ems, EMS):
         return np.all(ems[1] > EMS[0]) and np.all(ems[0] < EMS[1])
 
-    def inscribed(self, ems, EMS):
+    def contained(self, ems, EMS):
         return np.all(EMS[0] <= ems[0]) and np.all(ems[1] <= EMS[1])
 
     def remove_ems(self, ems):
@@ -93,7 +94,7 @@ class PlacementProcedure:
         items_sorted = [self.boxes[i] for i in self.BPS]
 
         for i, box in enumerate(items_sorted):
-            selected_EMS = self.DFTRC(box)
+            selected_EMS = self.distance_to_top_front_right_corner(box)
 
             if selected_EMS is None:
                 self.infinity_container.append(box)
@@ -102,7 +103,7 @@ class PlacementProcedure:
                 min_vol, min_dim = self.elimination_rule(items_sorted[i + 1:])
                 self.container.update(self.orient(box, box_orientation), selected_EMS, min_vol, min_dim)
 
-    def DFTRC(self, box):
+    def distance_to_top_front_right_corner(self, box):
         max_dist = -1
         selected_EMS = None
 
@@ -151,11 +152,11 @@ class PlacementProcedure:
         return min_vol, min_dim
 
     def evaluate(self):
-        least_load = self.container.load()
+        containers_load = self.container.load()
         num_infinity_boxes = len(self.infinity_container)
         total_boxes = len(self.boxes)
-        infinity_penalty = (num_infinity_boxes / total_boxes) * 5 if total_boxes > 0 else 0
-        return least_load + infinity_penalty
+        infinity_penalty = (num_infinity_boxes / total_boxes) * BOXES_OUT_OF_CONTAINER_PENALTY_MULTIPLIER if total_boxes > 0 else 0
+        return containers_load + infinity_penalty
 
 class Resolver:
     def __init__(self, container, boxes, num_generations=200, num_individuals=120, num_elites=12, num_mutants=18, eliteCrossProb=0.7, eliteMutProb=0.8):
@@ -245,7 +246,7 @@ class Resolver:
                 if fitness < best_fitness:
                     if fitness < best_fitness - epsilon:
                         best_iter = gen_num
-                    
+
                     best_fitness = fitness
                     best_solution = population[index]
 

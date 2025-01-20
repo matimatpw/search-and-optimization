@@ -1,7 +1,6 @@
 .PHONY: activate run
 
-# Fix - pass path to venv as argument
-activate: 
+activate:
 	@echo "Activating the virtual environment"
 	. .venv/bin/activate
 

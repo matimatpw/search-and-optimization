@@ -2,8 +2,6 @@ import random
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from itertools import combinations
-
 from Resolver import PlacementProcedure
 
 
@@ -11,7 +9,6 @@ class Plotter:
     def __init__(self, V=(100, 100, 100), alpha=0.7):
         self.V = V
         self.alpha = alpha
-        self.boxes_num = 0
         self.fig = go.Figure()
         self.boxes_df = pd.DataFrame(columns=['min_coord', 'max_coord'])
 
@@ -74,31 +71,6 @@ class Plotter:
                 )
             )
 
-        self.boxes_df.loc[self.boxes_num] = {
-            'min_coord': min_coord,
-            'max_coord': max_coord,
-        }
-        self.boxes_num += 1
-
-    def findOverlapping(self, verbose=True):
-        isOverlapped = False
-        for A, B in combinations(range(self.boxes_num), 2):
-            if self.intersection(A, B):
-                isOverlapped = True
-                if verbose:
-                    print(f'Box {A} overlapped with box {B}.')
-        if not isOverlapped:
-            print('No overlapping boxes.')
-        return
-
-    def intersection(self, A, B):
-        A1, A2 = self.boxes_df.loc[A, ['min_coord', 'max_coord']].apply(lambda x: np.array(x))
-        B1, B2 = self.boxes_df.loc[B, ['min_coord', 'max_coord']].apply(lambda x: np.array(x))
-
-        if np.all(A2 > B1) and np.all(A1 < B2):
-            return True
-        return False
-
     def show(self):
         self.fig.update_layout(
             title="3D Bin Packing Visualization with Overlap Highlighting",
@@ -125,7 +97,6 @@ def visualize_packing(decoder: PlacementProcedure, container_dimensions, identif
     for position, dims in decoder.container.load_items:
         container.add_box(position, dims)
     print("Container 1: ", len(decoder.container.load_items))
-    container.findOverlapping()
     container.show()
 
 
@@ -136,5 +107,4 @@ def visualize_packing_save(decoder: PlacementProcedure, container_dimensions, id
     for position, dims in decoder.container.load_items:
         container.add_box(position, dims)
     print("Container 1: ", len(decoder.container.load_items))
-    container.findOverlapping()
     container.save_to_html(f"packing_visualization_{identifier}.html")
