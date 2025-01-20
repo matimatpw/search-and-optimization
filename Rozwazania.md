@@ -1,1 +1,0 @@
-maximum_mutation_distance - ma duży wpływ na ułożenie kontenerów

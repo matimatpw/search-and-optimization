@@ -159,16 +159,17 @@ class PlacementProcedure:
         return containers_load + infinity_penalty
 
 class Resolver:
-    def __init__(self, container, boxes, num_generations=200, num_individuals=120, num_elites=12, num_mutants=18, eliteCrossProb=0.7, eliteMutProb=0.8):
+    def __init__(self, container, boxes, num_generations=200, num_individuals=120, num_elites=12,
+                 tournament_size=6, mutation_rate=0.1, crossover_rate=0.7):
         self.container = container
         self.boxes = boxes
         self.num_generations = num_generations
         self.num_individuals = num_individuals
         self.num_gene = 2 * len(boxes)
         self.num_elites = num_elites
-        self.num_mutants = num_mutants
-        self.eliteCrossProb = eliteCrossProb
-        self.eliteMutProb = eliteMutProb
+        self.tournament_size = tournament_size
+        self.mutation_rate = mutation_rate
+        self.crossover_rate = crossover_rate
 
         self.solution = None
         self.best_fitness = -1
@@ -180,43 +181,33 @@ class Resolver:
             fitness_list.append(decoder.evaluate())
         return fitness_list
 
-    def elite_non_elite_split(self, population, fitness_list):
+    def tournament_selection(self, population, fitness_list):
+        selected = []
+        for _ in range(self.num_individuals - self.num_elites):
+            tournament_indices = np.random.choice(len(population), self.tournament_size, replace=False)
+            tournament_fitness = [fitness_list[i] for i in tournament_indices]
+            winner_index = tournament_indices[np.argmin(tournament_fitness)]
+            selected.append(population[winner_index])
+        return np.array(selected)
+
+    def one_point_crossover(self, parent1, parent2):
+        if random.random() < self.crossover_rate:
+            crossover_point = random.randint(1, self.num_gene - 1)
+            child = np.concatenate((parent1[:crossover_point], parent2[crossover_point:]))
+        else:
+            child = parent1.copy()
+        return child
+
+    def mutate(self, individual):
+        for gene in range(self.num_gene):
+            if random.random() < self.mutation_rate:
+                individual[gene] = np.random.uniform(0, 1)
+        return individual
+
+    def elitism(self, population, fitness_list):
         sorted_indices = np.argsort(fitness_list)
         elites = population[sorted_indices[:self.num_elites]]
-        not_elites = population[sorted_indices[self.num_elites:]]
-        return elites, not_elites
-
-    def crossover(self, elite, non_elite):
-        return [
-            elite[gene] if np.random.uniform(0, 1) < self.eliteCrossProb else non_elite[gene]
-            for gene in range(self.num_gene)
-        ]
-
-    def mating(self, elites, non_elites):
-        num_offspring = self.num_individuals - self.num_elites - self.num_mutants
-        return [
-            self.crossover(random.choice(elites), random.choice(non_elites))
-            for _ in range(num_offspring)
-        ]
-
-    def mutants(self, elites, non_elites):
-        total_units = np.concatenate((elites, non_elites), axis=0)
-        selection_probs = np.concatenate(
-            (
-                np.full(len(elites), self.eliteMutProb / len(elites)),
-                np.full(len(non_elites), (1 - self.eliteMutProb) / len(non_elites))
-            )
-        )
-        selection_probs /= selection_probs.sum()
-        mutant_indices = np.random.choice(total_units.shape[0], size=self.num_mutants, p=selection_probs, replace=True)
-        selected_individuals = total_units[mutant_indices]
-
-        mutation_scale = 0.1 * (np.max(total_units) - np.min(total_units))
-        gaussian_noise = np.random.normal(0, mutation_scale, size=selected_individuals.shape)
-        mutated_individuals = selected_individuals + gaussian_noise
-        mutated_individuals = np.clip(mutated_individuals, 0, 1)
-
-        return mutated_individuals
+        return elites
 
     def fit(self, patience=10, verbose=False, epsilon=1e-3):
         population = np.random.uniform(0, 1, size=(self.num_individuals, self.num_gene))
@@ -235,11 +226,21 @@ class Resolver:
                     print(f"Early stopping at generation {gen_num}")
                 break
 
-            elites, non_elites = self.elite_non_elite_split(population, fitness_list)
-            offsprings = self.mating(elites, non_elites)
-            mutants = self.mutants(elites, non_elites)
+            elites = self.elitism(population, fitness_list)
 
-            population = np.concatenate((elites, mutants, offsprings), axis=0)
+            selected_parents = self.tournament_selection(population, fitness_list)
+
+            offsprings = []
+            for i in range(0, len(selected_parents) - 1, 2):
+                parent1, parent2 = selected_parents[i], selected_parents[i + 1]
+                child1 = self.one_point_crossover(parent1, parent2)
+                child2 = self.one_point_crossover(parent2, parent1)
+                offsprings.append(child1)
+                offsprings.append(child2)
+
+            offsprings = [self.mutate(child) for child in offsprings]
+
+            population = np.concatenate((elites, offsprings[:self.num_individuals - self.num_elites]))
             fitness_list = self.cal_fitness(population)
 
             for index, fitness in enumerate(fitness_list):
