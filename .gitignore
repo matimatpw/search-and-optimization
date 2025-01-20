@@ -172,3 +172,6 @@ cython_debug/
 
 packing_solution.html
 visualizations/*
+
+
+*.deb
