@@ -1,20 +1,20 @@
-.PHONY: boxes
+.PHONY: activate run
 
-# Fix - pass path to venv as argument
-activate: 
+activate:
 	@echo "Activating the virtual environment"
 	. .venv/bin/activate
 
 run:
 	@echo "Running the program"
-	@python3 main.py 42
+	@python3 main.py
+
 make format:
 	@echo "Formatting the code"
 	@black .
 
 
-boxes:
-	python main.py boxes $(filter-out $@,$(MAKECMDGOALS))
+build-docker-notebook:
+	docker build -t 3d-bp-notebook .
 
-%:
-	@:
+run-docker-notebook:
+	docker run -p 8888:8888 3d-bp-notebook
