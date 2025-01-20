@@ -119,7 +119,7 @@ class Plotter:
         print(f"Visualization saved to {filename}")
 
 
-def visualize_packing(decoder: PlacementProcedure, container_dimensions, identifier=""):
+def visualize_packing(decoder: PlacementProcedure, container_dimensions, identifier="_"):
     print(f"Visualizing packing for {identifier}")
     container = Plotter(V=container_dimensions)
     for position, dims in decoder.container.load_items:
