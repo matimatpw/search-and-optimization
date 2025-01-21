@@ -31,7 +31,6 @@ def perfect_fit_cube():
 
     model.fit(patience=10, verbose=True)
 
-
     ph = PlacementProcedure(container=container_dimensions, boxes=boxes, solution=model.solution)
 
     visualize_packing_save(ph, container_dimensions, identifier="perfect_fit_cube")
@@ -45,7 +44,6 @@ def not_all_fit_cube():
     model = Resolver(container_dimensions, boxes)
 
     model.fit(patience=10, verbose=True)
-
 
     ph = PlacementProcedure(container=container_dimensions, boxes=boxes, solution=model.solution)
 
