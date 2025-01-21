@@ -1,6 +1,7 @@
 import random
 import numpy as np
 import pandas as pd
+import os
 import plotly.graph_objects as go
 from Resolver import PlacementProcedure
 
@@ -101,10 +102,14 @@ def visualize_packing(decoder: PlacementProcedure, container_dimensions, identif
 
 
 
-def visualize_packing_save(decoder: PlacementProcedure, container_dimensions, identifier=""):
+def visualize_packing_save(decoder: PlacementProcedure, container_dimensions, identifier="", path="visualizations/"):
+    os.makedirs(path, exist_ok=True)
+
+    file_path = os.path.join(path, f"packing_visualization_{identifier}.html")
+    
     print(f"Visualizing packing for {identifier}")
     container = Plotter(V=container_dimensions)
     for position, dims in decoder.container.load_items:
         container.add_box(position, dims)
     print("Container 1: ", len(decoder.container.load_items))
-    container.save_to_html(f"packing_visualization_{identifier}.html")
+    container.save_to_html(file_path)
