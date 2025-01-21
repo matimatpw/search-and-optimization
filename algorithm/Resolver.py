@@ -100,7 +100,7 @@ class PlacementProcedure:
                 self.infinity_container.append(box)
             else:
                 box_orientation = self.select_box_orientation(self.boxes_orientation[i], box, selected_EMS)
-                min_vol, min_dim = self.elimination_rule(items_sorted[i + 1:])
+                min_vol, min_dim = self.get_minimum_dimension_and_volume(items_sorted[i + 1:])
                 self.container.update(self.orient(box, box_orientation), selected_EMS, min_vol, min_dim)
 
     def distance_to_top_front_right_corner(self, box):
@@ -143,7 +143,7 @@ class PlacementProcedure:
                 return False
         return True
 
-    def elimination_rule(self, remaining_boxes):
+    def get_minimum_dimension_and_volume(self, remaining_boxes):
         if not remaining_boxes:
             return 0, 0
 
