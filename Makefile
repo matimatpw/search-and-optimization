@@ -13,8 +13,8 @@ make format:
 	@black .
 
 
-build-docker-notebook:
-	docker build -t 3d-bp-notebook .
-
 run-docker-notebook:
-	docker run -p 8888:8888 3d-bp-notebook
+	docker compose -f docker-compose-notebook.yml up --build
+
+run-docker-main:
+	docker compose -f docker-compose-main.yml up --build

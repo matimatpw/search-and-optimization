@@ -1,0 +1,9 @@
+services:
+  main:
+    build:
+      context: .
+      dockerfile: Dockerfile-main
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: python algorithm/main.py
