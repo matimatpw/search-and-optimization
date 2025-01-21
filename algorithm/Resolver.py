@@ -84,14 +84,14 @@ class PlacementProcedure:
     def __init__(self, container, boxes, solution, verbose=False):
         self.container = Container(container)
         self.boxes = boxes
-        self.BPS = np.argsort(solution[:len(self.boxes)])
-        self.VBO = solution[len(self.boxes):]
+        self.boxes_placement_order = np.argsort(solution[:len(self.boxes)])
+        self.boxes_orientation = solution[len(self.boxes):]
         self.infinity_container = []
         self.verbose = verbose
         self.placement()
 
     def placement(self):
-        items_sorted = [self.boxes[i] for i in self.BPS]
+        items_sorted = [self.boxes[i] for i in self.boxes_placement_order]
 
         for i, box in enumerate(items_sorted):
             selected_EMS = self.distance_to_top_front_right_corner(box)
@@ -99,7 +99,7 @@ class PlacementProcedure:
             if selected_EMS is None:
                 self.infinity_container.append(box)
             else:
-                box_orientation = self.select_box_orientation(self.VBO[i], box, selected_EMS)
+                box_orientation = self.select_box_orientation(self.boxes_orientation[i], box, selected_EMS)
                 min_vol, min_dim = self.elimination_rule(items_sorted[i + 1:])
                 self.container.update(self.orient(box, box_orientation), selected_EMS, min_vol, min_dim)
 
@@ -129,12 +129,12 @@ class PlacementProcedure:
         }
         return orientations[box_orientation]
 
-    def select_box_orientation(self, VBO, box, EMS):
+    def select_box_orientation(self, box_orientation, box, EMS):
         box_orientations = [
             direction for direction in [1, 2, 3, 4, 5, 6]
             if self.fitin(self.orient(box, direction), EMS)
         ]
-        index = math.ceil(VBO * len(box_orientations)) - 1
+        index = math.ceil(box_orientation * len(box_orientations)) - 1
         return box_orientations[index]
 
     def fitin(self, box, EMS):

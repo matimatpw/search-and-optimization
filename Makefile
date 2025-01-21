@@ -1,17 +1,8 @@
-.PHONY: activate run
-
-activate:
-	@echo "Activating the virtual environment"
-	. .venv/bin/activate
+.PHONY: run
 
 run:
 	@echo "Running the program"
-	@python3 main.py
-
-make format:
-	@echo "Formatting the code"
-	@black .
-
+	@python3 algorithm/main.py
 
 build-docker-notebook:
 	docker build -t 3d-bp-notebook .
