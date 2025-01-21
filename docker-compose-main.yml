@@ -10,14 +10,14 @@ services:
   perfect_fit_cube:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile-main
     command: python -c "from main import perfect_fit_cube; perfect_fit_cube()"
     volumes:
       - .:/app
   not_all_fit_cube:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile-main
     command: python -c "from main import not_all_fit_cube; not_all_fit_cube()"
     volumes:
       - .:/app
@@ -27,7 +27,7 @@ services:
   perfect_fit:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile-main
     command: python -c "from main import test_perfect_fit; test_perfect_fit()"
     volumes:
       - .:/app
@@ -37,7 +37,7 @@ services:
   all_boxes_fit:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile-main
     command: python -c "from main import test_all_boxes_fit; test_all_boxes_fit()"
     volumes:
       - .:/app
@@ -47,7 +47,7 @@ services:
   tetris_container:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile-main
     command: python -c "from main import test_tetris_container; test_tetris_container()"
     volumes:
       - .:/app
@@ -57,7 +57,7 @@ services:
   more_boxes:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile-main
     command: python -c "from main import test_more_boxes; test_more_boxes()"
     volumes:
       - .:/app

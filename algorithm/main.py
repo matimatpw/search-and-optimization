@@ -5,7 +5,7 @@ print("Running main.py...")
 
 # basic test
 def basic_test():
-    print("Running basic_test...")
+    print("Running basic_test ...")
     container_dimensions = (5, 4, 3)
 
     boxes = [(2,3,1)] * 10 
@@ -99,3 +99,4 @@ def test_more_boxes():
 
     ph = PlacementProcedure(container=container_dimensions, boxes=boxes, solution=model.solution)
     visualize_packing_save(ph, container_dimensions, identifier="more_boxes")
+
