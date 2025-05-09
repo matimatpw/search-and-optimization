@@ -101,7 +101,7 @@ class PlacementProcedure:
             else:
                 box_orientation = self.select_box_orientation(self.boxes_orientation[i], box, selected_EMS)
                 min_vol, min_dim = self.get_minimum_dimension_and_volume(items_sorted[i + 1:])
-                self.container.update(box_orientation, selected_EMS, min_vol, min_dim)
+                self.container.update(self.orient(box, box_orientation), selected_EMS, min_vol, min_dim)
 
     def distance_to_top_front_right_corner(self, box):
         max_dist = -1
@@ -121,6 +121,13 @@ class PlacementProcedure:
 
         return selected_EMS
 
+    def orient(self, box, box_orientation=1):
+        d, w, h = box
+        orientations = {
+            1: (d, w, h), 2: (d, h, w), 3: (w, d, h),
+            4: (w, h, d), 5: (h, d, w), 6: (h, w, d)
+        }
+        return orientations[box_orientation]
 
     def select_box_orientation(self, box_orientation, box, EMS):
         box_orientations = [
@@ -128,15 +135,7 @@ class PlacementProcedure:
             if self.fitin(self.orient(box, direction), EMS)
         ]
         index = math.ceil(box_orientation * len(box_orientations)) - 1
-        box_orientation_index = box_orientations[index]
-
-        d, w, h = box
-        orientations = {
-            1: (d, w, h), 2: (d, h, w), 3: (w, d, h),
-            4: (w, h, d), 5: (h, d, w), 6: (h, w, d)
-        }
-
-        return orientations[box_orientation_index]
+        return box_orientations[index]
 
     def fitin(self, box, EMS):
         for d in range(3):
